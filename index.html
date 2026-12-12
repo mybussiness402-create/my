@@ -1,0 +1,3372 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090d16" />
+  <title id="doc-title">BlueSky369 — Real-Time Forex Trading & P2P Escrow Platform</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            baseBg: 'var(--bg-base)',
+            cardBg: 'var(--bg-card)',
+            elevatedBg: 'var(--bg-elevated)',
+            lineBorder: 'var(--border-line)',
+            textMain: 'var(--text-main)',
+            textMuted: 'var(--text-muted)',
+            upGreen: '#00c878',
+            downRed: '#ff3b5c',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-card: #101726;
+      --bg-elevated: #182236;
+      --border-line: #253147;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+    html.light {
+      --bg-base: #eef2f6;
+      --bg-card: #ffffff;
+      --bg-elevated: #f8fafc;
+      --border-line: #dbe3ee;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+
+    button { transition: all 0.18s ease; }
+    button:active { transform: scale(0.98); }
+
+    @keyframes btnShineSweep {
+      0% { left: -120%; }
+      55%, 100% { left: 160%; }
+    }
+
+    .btn-3d-shine {
+      position: relative;
+      overflow: hidden;
+      transform: translateY(-1px);
+      box-shadow:
+        0 4px 0 rgba(2, 44, 34, 0.85),
+        0 8px 18px -4px rgba(0, 200, 120, 0.45),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.55);
+    }
+    .btn-3d-shine::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      transform: skewX(-22deg);
+      animation: btnShineSweep 2.8s infinite ease-in-out;
+      pointer-events: none;
+    }
+    .btn-3d-shine:hover { transform: translateY(-2px); filter: brightness(1.07); }
+
+    .btn-3d-red {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #ff3b5c 0%, #dc2626 100%);
+      color: #ffffff;
+      border: 1px solid rgba(254, 202, 202, 0.5);
+      box-shadow:
+        0 4px 0 #7f1d1d,
+        0 8px 18px -3px rgba(239, 68, 68, 0.55),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.55);
+    }
+    .btn-3d-red::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+      transform: skewX(-22deg);
+      animation: btnShineSweep 2.6s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    .btn-usd-inr {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 55%, #d97706 100%);
+      color: #ffffff;
+      border: 1px solid rgba(253, 230, 138, 0.75);
+      box-shadow:
+        0 3px 0 #78350f,
+        0 6px 14px -2px rgba(245, 158, 11, 0.55),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65);
+    }
+
+    .btn-demo-fancy {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: #ffffff;
+      border: 1px solid rgba(147, 197, 253, 0.7);
+      box-shadow: 0 3px 10px rgba(59, 130, 246, 0.45);
+    }
+    .btn-real-fancy {
+      background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+      color: #ffffff;
+      border: 1px solid rgba(196, 181, 253, 0.7);
+      box-shadow: 0 3px 10px rgba(139, 92, 246, 0.45);
+    }
+
+    .btn-3d-forex {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 48%, #7c3aed 100%);
+      color: #ffffff;
+      border: 1px solid rgba(186, 230, 253, 0.65);
+      box-shadow:
+        0 4px 0 #1e1b4b,
+        0 8px 18px -3px rgba(56, 189, 248, 0.48),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.6);
+    }
+
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0px) rotateY(0deg); }
+      50% { transform: translateY(-3px) rotateY(8deg); }
+    }
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-150%) skewX(-24deg); }
+      100% { transform: translateX(280%) skewX(-24deg); }
+    }
+    .logo-3d-wrap { perspective: 600px; animation: logoFloat 4s ease-in-out infinite; }
+    .glow-up { box-shadow: 0 6px 22px rgba(0, 200, 120, 0.35); }
+    .glow-down { box-shadow: 0 6px 22px rgba(255, 59, 92, 0.38); }
+
+    .silver-debit-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 26%, #e2e8f0 52%, #94a3b8 78%, #f1f5f9 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 20px 40px -12px rgba(15, 23, 42, 0.65),
+        inset 0 2px 3px rgba(255, 255, 255, 0.95),
+        inset 0 -3px 8px rgba(71, 85, 105, 0.45);
+      color: #0f172a;
+      transform-style: preserve-3d;
+    }
+    .silver-debit-card::before {
+      content: '';
+      position: absolute;
+      top: -45%;
+      left: -65%;
+      width: 55%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+      animation: shimmerSweep 3.2s infinite ease-in-out;
+      pointer-events: none;
+    }
+    .silver-chip {
+      background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 50%, #cbd5e1 100%);
+      border: 1px solid #64748b;
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #benefits-pdf-printable, #benefits-pdf-printable * { visibility: visible !important; }
+      #benefits-pdf-printable {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 24px !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-baseBg text-textMain">
+
+  <!-- ==================== ALERT / WARNING BANNER ==================== -->
+  <div id="system-alert-toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[110] max-w-xl w-[92%] px-4 py-3 rounded-2xl border shadow-2xl text-xs font-bold flex items-center justify-between gap-3">
+    <span id="system-alert-text"></span>
+    <button onclick="dismissSystemAlert()" class="px-2 py-0.5 rounded bg-black/25 text-white font-black">✕</button>
+  </div>
+
+  <!-- ==================== MAINTENANCE MODE OVERLAY ==================== -->
+  <div id="maintenance-screen" class="hidden fixed inset-0 z-[90] bg-baseBg/95 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="max-w-lg w-full bg-cardBg border border-lineBorder rounded-3xl p-8 text-center shadow-2xl space-y-5">
+      <div class="mx-auto w-20 h-20 flex items-center justify-center logo-3d-wrap">
+        <div class="brand-logo-slot w-20 h-20"></div>
+      </div>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/20 text-red-400 border border-red-500/40 text-xs font-bold uppercase tracking-wider">
+        <span class="w-2 h-2 rounded-full bg-red-500"></span> Platform Upgrading
+      </div>
+      <h2 class="text-2xl font-extrabold text-textMain"><span class="brand-name-text">BlueSky369</span> is Upgrading</h2>
+      <p id="maintenance-msg-display" class="text-sm text-textMuted leading-relaxed">
+        We are currently performing scheduled server upgrades. Real-time Forex trading, P2P, and BEP-20 withdrawals will resume shortly.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== DESKTOP LANDING & CLIENT AUTH SCREEN ==================== -->
+  <div id="auth-screen" class="min-h-screen w-full flex flex-col justify-between bg-baseBg">
+    <nav class="w-full border-b border-lineBorder bg-cardBg/90 backdrop-blur-md px-6 py-4">
+      <div class="max-w-[1440px] mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-3 select-none">
+          <div class="logo-3d-wrap">
+            <div class="brand-logo-slot w-11 h-11"></div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="brand-name-text font-black text-xl tracking-tight text-textMain">BlueSky369</span>
+              <span id="live-status-pill"
+                class="inline-flex items-center gap-1.5 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 select-none">
+                <span class="w-1.5 h-1.5 rounded-full bg-upGreen animate-ping"></span>
+                LIVE
+              </span>
+            </div>
+            <p class="text-xs text-textMuted">Soar Higher in Global Markets • Real-Time Forex & Verified P2P</p>
+          </div>
+        </div>
+
+        <div class="hidden md:flex items-center gap-6 text-xs font-bold text-textMuted">
+          <span>🎁 10% User-to-User Only Bonus</span>
+          <span>⚡ Anytime Withdrawal</span>
+          <span>⇄ Protected P2P INR Escrow</span>
+          <span>💸 Instant User-to-User Transfer</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="toggleColorMode()" title="Switch Dark / Light Mode"
+            class="p-2.5 rounded-xl bg-upGreen hover:brightness-110 text-slate-950 font-bold">
+            <span class="theme-icon-slot"></span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="max-w-[1320px] w-full mx-auto px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center my-auto">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-upGreen text-xs font-extrabold">
+          <span class="w-2 h-2 rounded-full bg-upGreen animate-ping"></span>
+          <span>🎁 User-to-User Only Reward: Sender Gets +10% Instant Bonus • No Bonus on P2P</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-textMain leading-tight">
+          Trade Beyond Limits with <span class="text-sky-400">BlueSky369</span> & Earn <span class="text-upGreen">10% Sender Bonus</span> on User-to-User Transfers.
+        </h1>
+
+        <p class="text-base text-textMuted max-w-2xl leading-relaxed">
+          Send funds directly User-to-User and receive an instant <strong class="text-upGreen">+10% Sender-Only Bonus</strong> credited directly to your wallet (User-to-User only, not P2P) — with zero lock-in and anytime withdrawal freedom.
+        </p>
+
+        <div class="bg-cardBg/90 border border-sky-500/30 rounded-2xl p-4 space-y-2 shadow-lg">
+          <div class="text-xs font-black uppercase tracking-wider text-sky-400">✨ Why Traders Choose BlueSky369 Platform</div>
+          <ul class="text-xs text-textMuted space-y-1.5 leading-relaxed">
+            <li>• <strong class="text-upGreen">10% User-to-User Sender-Only Bonus:</strong> Only the sender receives +10% instant reward on User-to-User transfers (not on P2P).</li>
+            <li>• <strong class="text-textMain">Withdraw Bonus Anytime:</strong> Zero turnover lock-in — your 10% bonus is 100% liquid and withdrawable anytime.</li>
+            <li>• <strong class="text-textMain">Crystal-Clear Transparency:</strong> Real-time Forex pricing, 1m–24h binary horizons, and image-verified KYC.</li>
+          </ul>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+          <div class="bg-cardBg border border-emerald-500/35 rounded-2xl p-4">
+            <div class="text-upGreen font-mono font-black text-xl">+10% Bonus</div>
+            <div class="text-xs font-bold text-textMain mt-1">User-to-User Sender Only</div>
+            <div class="text-[11px] text-textMuted mt-0.5">Not applicable on P2P</div>
+          </div>
+          <div class="bg-cardBg border border-sky-500/35 rounded-2xl p-4">
+            <div class="text-sky-400 font-mono font-black text-xl">Anytime Out</div>
+            <div class="text-xs font-bold text-textMain mt-1">Zero Lock-In Withdrawal</div>
+            <div class="text-[11px] text-textMuted mt-0.5">BEP-20 USDT or P2P INR</div>
+          </div>
+          <div class="bg-cardBg border border-yellow-500/35 rounded-2xl p-4">
+            <div class="text-yellow-400 font-mono font-black text-xl">U2U Only</div>
+            <div class="text-xs font-bold text-textMain mt-1">User-to-User Exclusive</div>
+            <div class="text-[11px] text-textMuted mt-0.5">Instant User-to-User wallet</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Auth Box -->
+      <div class="lg:col-span-5">
+        <div class="w-full bg-cardBg border border-lineBorder rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 logo-3d-wrap select-none">
+              <div class="brand-logo-slot w-12 h-12"></div>
+            </div>
+            <div>
+              <h2 class="text-xl font-black text-textMain tracking-tight">Access <span class="brand-name-text">BlueSky369</span> Terminal</h2>
+              <p class="text-xs text-textMuted">Sign in or create your instant user trading account</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-elevatedBg border border-lineBorder text-xs font-bold">
+            <button id="tab-client-login" onclick="switchClientAuthTab('login')" class="py-2.5 rounded-xl bg-upGreen text-slate-950">Sign In</button>
+            <button id="tab-client-register" onclick="switchClientAuthTab('register')" class="py-2.5 rounded-xl bg-emerald-900/40 text-emerald-300 hover:bg-upGreen hover:text-slate-950">Create Account</button>
+          </div>
+
+          <form id="form-client-login" onsubmit="handleClientLogin(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-textMuted mb-1">Email ID or Phone Number</label>
+              <input id="login-identifier" type="text" required placeholder="e.g. trader@gmail.com or +91 9876543210"
+                class="w-full px-4 py-3 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-semibold text-textMuted">Password</label>
+                <button type="button" onclick="switchClientAuthTab('forgot')" class="text-[11px] font-bold text-sky-400 hover:underline">
+                  Forgot Password? (Email OTP)
+                </button>
+              </div>
+              <input id="login-password" type="password" required placeholder="Enter your password"
+                class="w-full px-4 py-3 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain focus:outline-none focus:border-emerald-500" />
+            </div>
+            <button type="submit" class="btn-3d-shine w-full py-3.5 rounded-2xl bg-upGreen text-slate-950 font-extrabold text-sm">
+              Launch BlueSky369 Terminal
+            </button>
+          </form>
+
+          <form id="form-client-forgot" onsubmit="handleResetForgottenPassword(event)" class="hidden space-y-3">
+            <div class="p-3 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-[11px] text-sky-300 font-semibold">
+              🔐 Enter your registered <strong>Email ID</strong> to receive a 6-digit OTP on your email and reset your password.
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-textMuted mb-1">Registered Email ID</label>
+              <div class="flex gap-2">
+                <input id="forgot-email" type="email" required placeholder="trader@gmail.com"
+                  class="flex-1 px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+                <button type="button" onclick="sendForgotPasswordEmailOtp()" id="btn-send-forgot-otp"
+                  class="btn-3d-shine px-3.5 py-2.5 rounded-2xl bg-upGreen text-slate-950 font-extrabold text-xs shrink-0">
+                  Send Email OTP
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-emerald-400 mb-1">Enter 6-Digit Email OTP</label>
+              <input id="forgot-otp-code" type="text" inputmode="numeric" maxlength="8" required placeholder="Enter OTP sent to your email"
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-emerald-500/40 text-sm font-mono tracking-widest text-textMain" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-textMuted mb-1">New Password</label>
+              <input id="forgot-new-pass" type="password" required minlength="6" placeholder="Minimum 6 characters"
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="switchClientAuthTab('login')" class="px-4 py-3 rounded-2xl bg-elevatedBg border border-lineBorder text-xs font-bold text-textMuted">
+                ← Back
+              </button>
+              <button type="submit" class="btn-3d-shine flex-1 py-3 rounded-2xl bg-upGreen text-slate-950 font-extrabold text-sm">
+                Verify Email OTP & Reset Password
+              </button>
+            </div>
+          </form>
+
+          <form id="form-client-register" onsubmit="handleClientRegister(event)" class="hidden space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-textMuted mb-1">Full Name</label>
+              <input id="reg-name" type="text" required placeholder="Enter your full name"
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-textMuted mb-1">Email ID (Required for Password Reset & USD Withdraw OTP)</label>
+              <input id="reg-identifier" type="email" required placeholder="e.g. trader@gmail.com"
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-emerald-400 mb-1">Referral Number (Optional)</label>
+              <input id="reg-referral" type="text" placeholder="e.g. REF-1001"
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono uppercase text-textMain" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-textMuted mb-1">Create Password</label>
+              <input id="reg-password" type="password" required minlength="6" placeholder="Minimum 6 characters"
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+            </div>
+            <button type="submit" class="btn-3d-shine w-full py-3 rounded-2xl bg-upGreen text-slate-950 font-extrabold text-sm">
+              Create BlueSky369 Account Instantly
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <footer class="border-t border-lineBorder bg-cardBg/60 py-4 px-6 text-xs text-textMuted">
+      <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
+        <span>&copy; 2026 <span class="brand-name-text font-semibold text-textMain">BlueSky369</span> Global User Trading Platform. Clear Skies • Smart Execution.</span>
+        <span>10% USER-TO-USER ONLY BONUS • WITHDRAW ANYTIME • USDT BEP-20 • P2P INR</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== FULL DESKTOP CLIENT APPLICATION SHELL ==================== -->
+  <div id="client-app" class="hidden min-h-screen w-full flex flex-col bg-baseBg">
+    <header class="sticky top-0 z-40 bg-cardBg/95 backdrop-blur-md border-b border-lineBorder px-4 lg:px-6 py-2.5">
+      <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-4 flex-wrap">
+          <div class="flex items-center gap-2.5 shrink-0">
+            <div class="logo-3d-wrap">
+              <div class="brand-logo-slot w-9 h-9"></div>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="brand-name-text font-black text-base tracking-tight text-textMain">BlueSky369</span>
+                <span class="inline-flex items-center gap-1 text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-upGreen border border-emerald-500/30">
+                  <span class="w-1.5 h-1.5 rounded-full bg-upGreen animate-ping"></span>LIVE
+                </span>
+              </div>
+              <span id="client-kyc-pill" onclick="switchClientView('kyc')"
+                class="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 cursor-pointer">
+                KYC: UNVERIFIED (P2P LOCKED)
+              </span>
+            </div>
+          </div>
+
+          <nav class="flex items-center gap-1.5 bg-elevatedBg p-1 rounded-2xl border border-lineBorder text-xs font-extrabold overflow-x-auto">
+            <button onclick="switchClientView('trade')" data-cnav="trade" class="cnav-btn btn-3d-shine px-3 py-2 rounded-xl bg-upGreen text-slate-950 flex items-center gap-1.5">
+              <span>📈 Terminal</span>
+            </button>
+            <button onclick="switchClientView('p2p')" data-cnav="p2p" class="cnav-btn px-3 py-2 rounded-xl text-emerald-300 hover:text-white flex items-center gap-1.5">
+              <span>⇄ P2P INR Market</span>
+            </button>
+            <button onclick="switchClientView('wallet')" data-cnav="wallet" class="cnav-btn px-3 py-2 rounded-xl text-emerald-300 hover:text-white flex items-center gap-1.5">
+              <span>💸 Wallet & 10% Transfer</span>
+            </button>
+            <button onclick="switchClientView('benefits')" data-cnav="benefits" class="cnav-btn px-3 py-2 rounded-xl text-amber-300 hover:text-white flex items-center gap-1.5">
+              <span>📄 Benefits & PDF</span>
+            </button>
+            <button onclick="switchClientView('kyc')" data-cnav="kyc" class="cnav-btn px-3 py-2 rounded-xl text-emerald-300 hover:text-white flex items-center gap-1.5">
+              <span>🛡️ KYC</span>
+            </button>
+            <button onclick="switchClientView('helpdesk')" data-cnav="helpdesk" class="cnav-btn px-3 py-2 rounded-xl text-emerald-300 hover:text-white flex items-center gap-1.5">
+              <span>💬 Helpdesk</span>
+            </button>
+            <button onclick="switchClientView('profile')" data-cnav="profile" class="cnav-btn px-3 py-2 rounded-xl text-emerald-300 hover:text-white flex items-center gap-1.5">
+              <span>👤 Profile</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="toggleDisplayCurrency()" id="header-currency-btn"
+            class="btn-usd-inr px-3 py-1.5 rounded-xl font-mono font-black text-xs tracking-wide flex items-center gap-1">
+            <span>💱 USD to INR</span>
+          </button>
+
+          <div class="flex items-center bg-elevatedBg border border-slate-600/60 rounded-xl p-1 gap-1">
+            <button id="btn-acc-demo" onclick="setAccountType('demo')" class="btn-demo-fancy px-3 py-1 rounded-lg text-xs font-extrabold">
+              🎮 Demo: <span id="bal-demo-text" class="font-mono">₹8.4L</span>
+            </button>
+            <button id="btn-acc-real" onclick="setAccountType('real')" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white">
+              💰 Real: <span id="bal-real-text" class="font-mono">₹0</span>
+            </button>
+          </div>
+
+          <button onclick="toggleProfilePopover()" id="header-profile-btn" title="Silver Card & Profile"
+            class="btn-3d-shine p-2 rounded-xl bg-upGreen text-slate-950 font-extrabold">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </button>
+
+          <button onclick="toggleColorMode()" class="p-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white" title="Theme">
+            <span class="theme-icon-slot"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Quick User Profile Popover Card -->
+    <div id="user-profile-popover" class="hidden fixed top-16 right-6 z-50 w-80 bg-cardBg border border-slate-400/50 rounded-3xl p-4 shadow-2xl space-y-3 text-xs">
+      <div class="silver-debit-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <div class="silver-chip w-6 h-4 rounded-xs"></div>
+            <span class="text-[10px] font-black uppercase tracking-widest text-slate-800">BlueSky369 Silver</span>
+          </div>
+          <button onclick="toggleDisplayCurrency()" class="btn-usd-inr px-2 py-0.5 rounded-md font-mono font-extrabold text-[10px]">
+            ₹ INR ⇄ $ USD
+          </button>
+        </div>
+        <div>
+          <div class="text-[10px] font-bold text-slate-600">Real Account Balance (USDT)</div>
+          <div id="popover-card-balance" class="text-xl font-mono font-black tracking-tight text-slate-950">₹0.00</div>
+          <div id="popover-card-subbalance" class="text-[10px] font-mono font-bold text-slate-700">≈ $0.00 USD</div>
+        </div>
+        <div class="flex items-center justify-between text-[10px] font-mono text-slate-800 pt-1 border-t border-slate-400/50">
+          <span id="popover-user-name" class="font-sans font-black text-xs uppercase">TRADER</span>
+          <span id="popover-user-id" class="font-bold">BS369-00</span>
+        </div>
+      </div>
+
+      <div class="flex justify-between text-[11px] px-1">
+        <span class="text-textMuted">ID: <strong id="popover-user-contact" class="text-textMain">---</strong></span>
+        <span id="popover-user-kyc" class="font-bold text-amber-400">KYC UNVERIFIED</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 pt-1">
+        <button onclick="switchClientView('wallet'); toggleProfilePopover();" class="btn-3d-shine py-2 rounded-xl bg-upGreen text-slate-950 font-extrabold">10% U2U</button>
+        <button onclick="switchClientView('benefits'); toggleProfilePopover();" class="btn-3d-forex py-2 rounded-xl font-extrabold">PDF Guide</button>
+        <button onclick="logoutSession()" class="py-2 rounded-xl bg-red-600 text-white font-bold">Logout</button>
+      </div>
+    </div>
+
+    <!-- ==================== CLIENT VIEW 1: MAIN PANEL + FOREX REAL-TIME TRADING ==================== -->
+    <main id="client-view-trade" class="flex-1 max-w-[1680px] w-full mx-auto p-4 lg:p-5 space-y-5">
+      <!-- Top Promo Strip inside User Account -->
+      <div class="bg-gradient-to-r from-emerald-950/80 via-cardBg to-sky-950/80 border border-emerald-500/40 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs shadow">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-lg bg-upGreen text-slate-950 font-black uppercase text-[10px]">USER-TO-USER ONLY</span>
+          <span class="font-extrabold text-textMain">
+            User-to-User Funds Transfer: <span class="text-upGreen">Sender Gets +10% Instant Bonus</span> • <span class="text-sky-300">Withdraw Anytime (No Bonus on P2P)</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchClientView('wallet')" class="btn-3d-shine px-3 py-1.5 rounded-xl bg-upGreen text-slate-950 font-extrabold text-[11px]">
+            User Transfer & +10% →
+          </button>
+          <button onclick="switchClientView('benefits')" class="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 font-extrabold text-[11px] hover:bg-sky-500/30">
+            📄 View Benefits PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- LEFT SIDEBAR: WATCHLIST -->
+        <aside class="lg:col-span-3 bg-cardBg border border-lineBorder rounded-3xl p-4 flex flex-col gap-3 shadow-lg">
+          <div class="flex items-center justify-between border-b border-lineBorder pb-2.5">
+            <span class="text-xs font-black uppercase tracking-wider text-textMain">Market Watchlist</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-upGreen/15 text-upGreen">LIVE FEED</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1 bg-elevatedBg p-1 rounded-xl border border-lineBorder text-[11px] font-extrabold">
+            <button onclick="filterMarketCategory('ALL')" data-mcat="ALL" class="mcat-btn btn-3d-shine py-1.5 rounded-lg bg-upGreen text-slate-950">All</button>
+            <button onclick="filterMarketCategory('INDIAN')" data-mcat="INDIAN" class="mcat-btn py-1.5 rounded-lg text-emerald-300">🇮🇳 India</button>
+            <button onclick="filterMarketCategory('FOREX')" data-mcat="FOREX" class="mcat-btn py-1.5 rounded-lg text-sky-300">⚡ FX/Crypto</button>
+          </div>
+
+          <div id="asset-selector-bar" class="flex-1 space-y-2 overflow-y-auto max-h-[540px] pr-1"></div>
+        </aside>
+
+        <!-- CENTER: CANDLESTICK CHART -->
+        <div class="lg:col-span-6 flex flex-col gap-3">
+          <div id="live-signal-container" class="bg-cardBg border border-emerald-500/40 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow">
+            <div class="flex items-center gap-2.5">
+              <span id="live-signal-dot" class="w-2.5 h-2.5 rounded-full bg-upGreen"></span>
+              <span class="text-xs font-black uppercase tracking-wider text-textMuted">Chart Lines:</span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-upGreen font-mono font-black text-[11px]">
+                ── BUY LINE
+              </span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-red-500/20 text-red-400 font-mono font-black text-[11px]">
+                ── SELL LINE
+              </span>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-mono">
+              <span class="text-textMuted">Expiry: <strong id="signal-expiry-val" class="text-upGreen">1m – 24h</strong></span>
+              <span class="text-textMuted">Active Lines: <strong id="signal-lines-count" class="text-yellow-400">0</strong></span>
+            </div>
+          </div>
+
+          <div class="flex-1 bg-cardBg border border-lineBorder rounded-3xl p-4 flex flex-col gap-3 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2">
+                <span id="chart-asset-title" class="font-black text-base text-textMain">🇮🇳 NIFTY 50</span>
+                <span id="chart-live-price" class="font-mono font-black text-base px-3 py-0.5 rounded-lg bg-yellow-400/15 text-yellow-400 border border-yellow-400/50">24,385.50</span>
+                <span id="chart-payout-badge" class="font-bold px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400">+90%</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="setChartType('candle')" id="btn-chart-candle" class="btn-3d-shine px-3 py-1.5 rounded-lg bg-upGreen text-slate-950 font-bold text-xs">Candles</button>
+                <button onclick="setChartType('area')" id="btn-chart-area" class="px-3 py-1.5 rounded-lg bg-emerald-950/60 text-emerald-300 font-bold text-xs">Area</button>
+                <button onclick="toggleIndicator('sma')" id="btn-ind-sma" class="px-3 py-1.5 rounded-lg bg-emerald-950/60 text-emerald-300 font-bold text-xs">SMA 14</button>
+              </div>
+            </div>
+
+            <div id="chart-wrapper" class="relative w-full h-[360px] lg:h-[490px] rounded-2xl overflow-hidden bg-[#060911] border border-lineBorder">
+              <canvas id="trading-canvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR: ORDER EXECUTION -->
+        <aside class="lg:col-span-3 flex flex-col gap-3">
+          <div class="bg-cardBg border border-lineBorder rounded-3xl p-4 flex flex-col justify-between gap-4 shadow-lg">
+            <div class="flex items-center justify-between border-b border-lineBorder pb-2.5">
+              <span class="text-xs font-extrabold uppercase text-textMuted">Order Ticket</span>
+              <span id="ticket-account-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-blue-500/20 text-blue-300 border border-blue-400/30">DEMO ACCOUNT</span>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-xs font-semibold text-textMuted flex justify-between">
+                <span>Amount (USDT / USD $)</span>
+                <span id="ticket-avail-bal" class="font-mono text-yellow-400 font-bold">₹8,40,000</span>
+              </label>
+              <div class="flex items-center gap-1.5">
+                <button onclick="adjustTradeAmount(-10)" class="btn-3d-red w-11 h-11 rounded-2xl font-black text-base">-</button>
+                <input id="trade-amount-input" type="number" min="1" value="50" oninput="updateProfitPreview()"
+                  class="flex-1 h-11 text-center font-mono font-extrabold text-base rounded-2xl bg-elevatedBg border border-lineBorder text-textMain" />
+                <button onclick="adjustTradeAmount(10)" class="btn-3d-shine w-11 h-11 rounded-2xl bg-upGreen text-slate-950 font-black text-base">+</button>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 pt-1">
+                <button onclick="setTradeAmount(10)" class="py-1.5 rounded-xl bg-emerald-600/25 hover:bg-upGreen hover:text-slate-950 text-emerald-300 text-xs font-mono font-bold">$10</button>
+                <button onclick="setTradeAmount(50)" class="py-1.5 rounded-xl bg-emerald-600/25 hover:bg-upGreen hover:text-slate-950 text-emerald-300 text-xs font-mono font-bold">$50</button>
+                <button onclick="setTradeAmount(100)" class="py-1.5 rounded-xl bg-emerald-600/25 hover:bg-upGreen hover:text-slate-950 text-emerald-300 text-xs font-mono font-bold">$100</button>
+                <button onclick="setTradeAmount(500)" class="py-1.5 rounded-xl bg-emerald-600/25 hover:bg-upGreen hover:text-slate-950 text-emerald-300 text-xs font-mono font-bold">$500</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold text-textMuted">Trading Time (1m – 24h)</label>
+                <span id="selected-duration-label" class="text-[11px] font-mono font-extrabold text-upGreen">1m</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" onclick="setTradeDuration(60)" data-dur="60" class="dur-btn btn-3d-shine py-2 rounded-xl bg-upGreen text-slate-950 text-xs font-mono font-extrabold">1m</button>
+                <button type="button" onclick="setTradeDuration(300)" data-dur="300" class="dur-btn py-2 rounded-xl bg-emerald-950/60 text-emerald-300 border border-emerald-500/20 text-xs font-mono font-bold">5m</button>
+                <button type="button" onclick="setTradeDuration(900)" data-dur="900" class="dur-btn py-2 rounded-xl bg-emerald-950/60 text-emerald-300 border border-emerald-500/20 text-xs font-mono font-bold">15m</button>
+                <button type="button" onclick="setTradeDuration(3600)" data-dur="3600" class="dur-btn py-2 rounded-xl bg-emerald-950/60 text-emerald-300 border border-emerald-500/20 text-xs font-mono font-bold">1h</button>
+                <button type="button" onclick="setTradeDuration(14400)" data-dur="14400" class="dur-btn py-2 rounded-xl bg-emerald-950/60 text-emerald-300 border border-emerald-500/20 text-xs font-mono font-bold">4h</button>
+                <button type="button" onclick="setTradeDuration(86400)" data-dur="86400" class="dur-btn py-2 rounded-xl bg-emerald-950/60 text-emerald-300 border border-emerald-500/20 text-xs font-mono font-bold">24h</button>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <input id="custom-minutes-input" type="number" min="1" max="1440" placeholder="Custom mins (1–1440)"
+                  oninput="applyCustomMinutes(this.value)"
+                  class="w-full px-3 py-1.5 rounded-xl bg-elevatedBg border border-lineBorder text-xs font-mono text-textMain" />
+              </div>
+            </div>
+
+            <div class="bg-elevatedBg border border-emerald-500/30 rounded-2xl p-3 text-center space-y-0.5">
+              <div class="text-[11px] text-textMuted">Fixed Return (<span id="profit-pct-label">90%</span>)</div>
+              <div id="projected-payout-val" class="text-xl font-mono font-black text-upGreen">₹7,980.00</div>
+              <div id="projected-payout-sub" class="text-xs font-mono text-textMuted">$95.00 USDT</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="executeTrade('UP')" class="btn-3d-shine py-4 px-3 rounded-2xl bg-upGreen text-slate-950 font-black text-sm flex items-center justify-center gap-1.5 glow-up">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+                <span>BUY / UP</span>
+              </button>
+              <button onclick="executeTrade('DOWN')" class="btn-3d-red py-4 px-3 rounded-2xl font-black text-sm flex items-center justify-center gap-1.5 glow-down">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                <span>SELL / DOWN</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex-1 bg-cardBg border border-lineBorder rounded-3xl p-4 shadow">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-textMuted">Positions (<span id="active-trades-count">0</span> Active)</h3>
+              <button onclick="refillDemoAccount()" class="btn-demo-fancy px-2.5 py-1 rounded-lg text-[10px] font-extrabold">Refill Demo</button>
+            </div>
+            <div id="client-trades-list" class="space-y-2 max-h-56 overflow-y-auto text-xs"></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- FOREX REAL-TIME TRADING SECTION -->
+      <section class="bg-cardBg border border-sky-500/40 rounded-3xl p-5 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-lineBorder pb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping"></span>
+            <div>
+              <h2 class="text-base sm:text-lg font-black text-textMain tracking-tight">🌐 Forex Real-Time Trading Desk (Live Bid / Ask & Instant Close)</h2>
+              <p class="text-xs text-textMuted">Trade real-time spot Forex pairs with live pip P&L tracking and instant profit/loss settlement.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-mono">
+            <span class="px-3 py-1 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold">
+              Open FX Positions: <strong id="fx-open-count">0</strong>
+            </span>
+          </div>
+        </div>
+
+        <div id="forex-realtime-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+        <div class="bg-elevatedBg/70 border border-lineBorder rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-textMuted">
+            <span>Active & Recent Forex Real-Time Orders</span>
+            <span class="text-sky-400">Close anytime at live market rate</span>
+          </div>
+          <div id="forex-positions-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== CLIENT VIEW 2: P2P BUY / SELL INR ORDERS (NO P2P BONUS) ==================== -->
+    <section id="client-view-p2p" class="hidden flex-1 max-w-[1440px] w-full mx-auto p-4 lg:p-6 space-y-4">
+      <div id="p2p-suspended-alert-box" class="hidden bg-red-950/75 border-2 border-red-500 rounded-3xl p-5 space-y-3 shadow-2xl">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/30 text-red-300 border border-red-400/40 text-xs font-black uppercase">
+            ⚠️ P2P Account Suspended Alert
+          </div>
+          <h3 class="text-base font-black text-white">Your P2P Access is Suspended</h3>
+          <p id="p2p-suspended-reason-text" class="text-xs text-red-200"></p>
+        </div>
+        <div class="bg-cardBg/90 border border-lineBorder rounded-2xl p-3.5 space-y-2 max-w-xl">
+          <label class="text-[11px] font-bold uppercase text-textMuted">Send Appeal to Helpdesk Team</label>
+          <textarea id="p2p-appeal-msg" rows="2" placeholder="Explain your P2P issue to the Helpdesk Team..." class="w-full bg-elevatedBg border border-lineBorder rounded-xl px-3 py-2 text-xs text-textMain"></textarea>
+          <button onclick="submitP2PSuspensionAppeal()" class="btn-3d-red px-4 py-2 rounded-xl font-extrabold text-xs">
+            Send Appeal to Helpdesk Team
+          </button>
+        </div>
+      </div>
+
+      <div id="p2p-kyc-lock-banner" class="hidden bg-red-950/50 border border-red-500/50 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-4 shadow-lg">
+        <div class="space-y-0.5">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-red-600/25 text-red-300 text-[10px] font-black uppercase">
+            🛡️ Mandatory P2P Security Requirement
+          </div>
+          <h3 class="text-sm font-black text-textMain">Aadhaar Card & PAN Card KYC Required for P2P</h3>
+          <p id="p2p-kyc-lock-desc" class="text-xs text-textMuted">
+            Verify both your <strong>12-digit Aadhaar Number</strong> and <strong>PAN Card Number</strong> (with uploaded images) before trading in P2P.
+          </p>
+        </div>
+        <button onclick="switchClientView('kyc')" class="btn-3d-shine px-4 py-2.5 rounded-2xl bg-upGreen text-slate-950 font-black text-xs shrink-0">
+          Complete Aadhaar + PAN KYC →
+        </button>
+      </div>
+
+      <div id="p2p-utr-strike-banner" class="hidden bg-amber-950/60 border border-amber-400/60 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div id="p2p-utr-strike-text" class="font-bold text-amber-200"></div>
+        <span id="p2p-utr-cooldown-timer" class="font-mono font-black text-xs px-2.5 py-1 rounded-xl bg-black/40 text-amber-300"></span>
+      </div>
+
+      <div class="bg-cardBg border border-emerald-500/40 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full bg-upGreen/20 text-upGreen text-[10px] font-black uppercase">P2P INR Desk</span>
+            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-[11px] font-mono font-bold text-amber-300">
+              🔒 Hold: <strong id="p2p-held-balance-display">$0.00</strong>
+            </span>
+            <span class="text-[11px] text-textMuted font-semibold">Escrow INR Settlement • 10% Bonus applies only to User-to-User Transfer</span>
+          </div>
+          <h2 class="text-lg font-black text-textMain mt-1">Buyer & Seller P2P Marketplace (USDT ⇄ INR)</h2>
+        </div>
+
+        <div class="flex items-center gap-1.5 bg-elevatedBg p-1 rounded-2xl border border-lineBorder text-xs font-extrabold">
+          <button onclick="switchP2PSubTab('market')" id="p2p-tab-market" class="btn-3d-shine px-3.5 py-1.5 rounded-xl bg-upGreen text-slate-950">Buy / Sell INR</button>
+          <button onclick="switchP2PSubTab('post')" id="p2p-tab-post" class="px-3.5 py-1.5 rounded-xl text-emerald-300">+ Post Ad</button>
+          <button onclick="switchP2PSubTab('orders')" id="p2p-tab-orders" class="px-3.5 py-1.5 rounded-xl text-emerald-300">
+            My Orders (<span id="p2p-active-order-badge">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <div id="p2p-view-market" class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 bg-cardBg border border-lineBorder p-1 rounded-2xl text-xs font-black">
+            <button onclick="setP2PMarketSide('BUY')" id="p2p-side-buy" class="btn-3d-shine px-4 py-1.5 rounded-xl bg-upGreen text-slate-950">BUY USDT (Pay INR)</button>
+            <button onclick="setP2PMarketSide('SELL')" id="p2p-side-sell" class="px-4 py-1.5 rounded-xl text-red-400">SELL USDT (Get INR)</button>
+          </div>
+          <span class="text-[11px] text-textMuted">Select a verified Buyer or Seller offer below</span>
+        </div>
+
+        <div id="p2p-ads-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </div>
+
+      <div id="p2p-view-post" class="hidden max-w-3xl bg-cardBg border border-lineBorder rounded-3xl p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-black text-textMain">Create P2P Buyer / Seller Offer</h3>
+          <span class="text-[11px] font-mono text-amber-300">SELL ads lock USDT in Hold</span>
+        </div>
+        <form onsubmit="createP2PAd(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+          <div>
+            <label class="block font-semibold text-textMuted mb-1">Offer Role</label>
+            <select id="p2p-post-type" class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-bold text-textMain">
+              <option value="SELL">SELLER — Sell USDT (Hold & Receive INR)</option>
+              <option value="BUY">BUYER — Buy USDT (Pay INR)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-textMuted mb-1">Total Amount (USDT)</label>
+            <input id="p2p-post-amount" type="number" min="5" step="1" required placeholder="e.g. 100 ($100 = ₹8,400)"
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono text-textMain" />
+          </div>
+          <div>
+            <label class="block font-semibold text-textMuted mb-1">Rate (INR ₹ per 1 USDT)</label>
+            <input id="p2p-post-rate" type="number" min="70" max="110" step="0.1" value="84.0" required
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono text-textMain" />
+          </div>
+          <div>
+            <label class="block font-semibold text-textMuted mb-1">INR Payment Method</label>
+            <select id="p2p-post-method" class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain">
+              <option value="INR UPI / Bank Transfer">INR UPI / Bank Transfer</option>
+              <option value="INR IMPS / NEFT">INR IMPS / NEFT</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-semibold text-textMuted mb-1">Your INR UPI ID / Bank Account Details</label>
+            <input id="p2p-post-payment-info" type="text" required placeholder="e.g. name@upi or Bank A/C & IFSC"
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono text-textMain" />
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="btn-3d-shine w-full py-2.5 rounded-2xl bg-upGreen text-slate-950 font-extrabold text-sm">
+              Publish P2P Offer
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div id="p2p-view-orders" class="hidden space-y-4">
+        <div id="p2p-orders-list" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
+
+        <div class="bg-cardBg border border-lineBorder rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-textMuted">Compact P2P Order History</span>
+            <span class="text-[10px] text-textMuted">Order # • Time • Amount • Status</span>
+          </div>
+          <div id="p2p-compact-history-list" class="divide-y divide-lineBorder/60 max-h-48 overflow-y-auto text-[11px]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CLIENT VIEW 3: BEP-20 WALLET & USER-TO-USER ONLY 10% SENDER BONUS ==================== -->
+    <section id="client-view-wallet" class="hidden flex-1 max-w-[1440px] w-full mx-auto p-4 lg:p-6 space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Silver Card -->
+        <div class="lg:col-span-6 silver-debit-card rounded-3xl p-6 flex flex-col justify-between space-y-5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="silver-chip w-10 h-7 rounded-md"></div>
+              <div>
+                <span class="text-xs font-black tracking-widest uppercase text-slate-900 block">BlueSky369 Platinum</span>
+                <span class="text-[9px] font-bold uppercase tracking-wider text-slate-600">BEP-20 & User-to-User 10% Bonus Wallet</span>
+              </div>
+            </div>
+            <button onclick="toggleDisplayCurrency()" class="btn-usd-inr px-3 py-1.5 rounded-xl font-mono font-extrabold text-xs">
+              💱 USD to INR
+            </button>
+          </div>
+
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">Available Real Balance (Withdrawable Anytime)</p>
+            <p id="wallet-card-primary-bal" class="text-4xl font-mono font-black tracking-tight text-slate-950 mt-0.5">₹0.00</p>
+            <p id="wallet-card-secondary-bal" class="text-xs font-mono font-bold text-slate-700 mt-1">Equivalent: $0.00 USDT</p>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-slate-400/50 text-xs font-mono text-slate-900">
+            <div>
+              <div class="text-[9px] font-bold uppercase text-slate-600">Card Holder</div>
+              <div id="wallet-card-holder" class="font-sans font-black uppercase tracking-wide text-slate-950">TRADER</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[9px] font-bold uppercase text-slate-600">User-to-User Sender Bonus</div>
+              <div id="wallet-card-bonus-earned" class="font-extrabold text-[11px] text-emerald-900">$0.00 USDT</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wallet Balances Summary -->
+        <div class="lg:col-span-6 flex flex-col justify-between gap-4">
+          <div class="bg-cardBg border border-emerald-500/40 rounded-3xl p-5 space-y-1.5 flex-1 flex flex-col justify-center">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-semibold text-textMuted">Available USDT (BEP-20 & User-to-User Bonus)</p>
+              <span class="px-2 py-0.5 rounded-full bg-upGreen/20 text-upGreen text-[10px] font-black">100% WITHDRAWABLE ANYTIME</span>
+            </div>
+            <p id="wallet-usd-box" class="text-3xl font-mono font-black text-upGreen">$0.00</p>
+            <p id="wallet-held-sub" class="text-xs text-amber-400 font-semibold">P2P Hold: $0.00 USDT • U2U Sender Bonus: +$0.00</p>
+          </div>
+          <div class="bg-cardBg border border-sky-500/40 rounded-3xl p-5 space-y-1.5 flex-1 flex flex-col justify-center">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-semibold text-textMuted">User-to-User Only Sender Reward</p>
+              <button onclick="switchClientView('benefits')" class="text-[11px] font-extrabold text-sky-400 hover:underline">📄 View Full PDF Guide →</button>
+            </div>
+            <p id="wallet-inr-box" class="text-3xl font-mono font-black text-textMain">₹0.00</p>
+            <p class="text-xs text-emerald-300 font-semibold">Only Sender gets +10% Bonus on User-to-User (Not P2P) • Withdraw Anytime</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-COLUMN WALLET ACTIONS: USER-TO-USER TRANSFER (10% SENDER BONUS ONLY) | DEPOSIT | WITHDRAW -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- 1. USER-TO-USER TRANSFER WITH 10% SENDER-ONLY BONUS (NOT P2P) -->
+        <div class="bg-cardBg border-2 border-upGreen/60 rounded-3xl p-6 space-y-4 shadow-xl">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-black text-textMain">🎁 User-to-User Transfer</h2>
+            <span class="text-[10px] font-black px-2.5 py-1 rounded-full bg-upGreen text-slate-950 uppercase">+10% U2U SENDER</span>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/35 text-xs space-y-1">
+            <div class="font-black text-upGreen">✓ User-to-User Only • Only Sender Gets +10% Bonus</div>
+            <p class="text-textMuted text-[11px] leading-relaxed">
+              Transfer USDT directly User-to-User (not P2P). <strong class="text-textMain">Only you (the Sender)</strong> receive an instant <strong class="text-upGreen">+10% cash bonus</strong>, which you can <strong class="text-sky-300">withdraw anytime</strong>!
+            </p>
+          </div>
+
+          <form onsubmit="submitUserToUserTransfer(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-textMuted mb-1">Recipient Email ID or User ID *</label>
+              <input id="u2u-recipient" type="text" required placeholder="e.g. friend@gmail.com"
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-textMuted mb-1">Transfer Amount (USDT / USD $) *</label>
+              <input id="u2u-amount" type="number" min="1" step="0.01" required placeholder="e.g. 100.00"
+                oninput="updateU2USenderBonusPreview()"
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono text-textMain" />
+            </div>
+
+            <!-- Live Sender Bonus Breakdown Box -->
+            <div class="p-3 rounded-2xl bg-elevatedBg border border-emerald-500/40 space-y-1 text-xs font-mono">
+              <div class="flex justify-between text-textMuted">
+                <span>Recipient Receives:</span>
+                <strong id="u2u-prev-recipient" class="text-textMain">$0.00 USDT</strong>
+              </div>
+              <div class="flex justify-between text-upGreen font-black">
+                <span>Your Sender Bonus (+10%):</span>
+                <strong id="u2u-prev-bonus">+$0.00 USDT (₹0.00)</strong>
+              </div>
+              <div class="flex justify-between text-[11px] text-sky-300 pt-1 border-t border-lineBorder/60">
+                <span>Net Deducted From You:</span>
+                <strong id="u2u-prev-net">$0.00 USDT</strong>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-textMuted mb-1">Note / Reference (Optional)</label>
+              <input id="u2u-note" type="text" placeholder="e.g. User-to-User Transfer"
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+            </div>
+            <button type="submit" class="btn-3d-shine w-full py-3 rounded-2xl bg-upGreen text-slate-950 font-black text-sm">
+              ⚡ Send User-to-User & Claim +10% Bonus
+            </button>
+          </form>
+        </div>
+
+        <!-- 2. DEPOSIT USDT (BEP-20) -->
+        <div class="bg-cardBg border border-emerald-500/40 rounded-3xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-black text-textMain">Deposit USDT (BEP-20)</h2>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-upGreen/15 text-upGreen">₮ BEP-20</span>
+          </div>
+
+          <div id="deposit-gateway-box" class="bg-elevatedBg border border-lineBorder rounded-2xl p-3.5 text-xs space-y-1.5"></div>
+
+          <form onsubmit="submitDepositRequest(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-textMuted mb-1">Deposit Amount (USDT BEP-20)</label>
+              <input id="dep-amount" type="number" min="10" step="0.01" required placeholder="e.g. 100 USDT"
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono text-textMain" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-textMuted mb-1">BEP-20 Transaction Hash (0x...)</label>
+              <input id="dep-ref" type="text" required placeholder="0x... BEP-20 TxHash"
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono text-textMain" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-emerald-400 mb-1">Upload Payment Screenshot Image (For Admin Approval) *</label>
+              <input id="dep-proof-file" type="file" accept="image/*" required
+                class="w-full px-3 py-2 rounded-2xl bg-elevatedBg border border-dashed border-emerald-500/50 text-xs text-textMuted" />
+            </div>
+            <button type="submit" class="btn-3d-shine w-full py-3 rounded-2xl bg-upGreen text-slate-950 font-extrabold text-sm">
+              Submit Deposit & Image Proof
+            </button>
+          </form>
+        </div>
+
+        <!-- 3. WITHDRAW ANYTIME (INCLUDING 10% USER-TO-USER BONUS) -->
+        <div class="bg-cardBg border border-sky-500/40 rounded-3xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-black text-textMain">Withdraw Anytime</h2>
+            <span class="text-[10px] font-black px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 uppercase">BONUS ELIGIBLE</span>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-[11px] text-sky-200 font-semibold">
+            🔓 <strong>Anytime Withdrawal:</strong> Your main balance and all <strong>10% User-to-User Sender Bonuses</strong> are 100% withdrawable anytime without lock-in.
+          </div>
+
+          <form onsubmit="submitWithdrawRequest(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-textMuted mb-1">Withdrawal Network</label>
+              <input id="with-method" type="text" readonly value="USDT (BEP-20 BSC)"
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono font-bold text-upGreen" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-textMuted mb-1">Withdraw Amount (USD / USDT)</label>
+              <input id="with-amount" type="number" min="10" step="0.01" required placeholder="e.g. 50 USDT"
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono text-textMain" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-textMuted mb-1">Destination USDT BEP-20 Wallet Address</label>
+              <input id="with-destination" type="text" required placeholder="0xYourBep20WalletAddress..."
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono text-textMain" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-emerald-400 mb-1">📧 User Email OTP Verification *</label>
+              <div class="flex gap-2">
+                <input id="with-email-otp" type="text" inputmode="numeric" maxlength="8" required placeholder="Enter Email OTP"
+                  class="flex-1 px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-emerald-500/40 text-sm font-mono tracking-widest text-textMain" />
+                <button type="button" onclick="sendWithdrawEmailOtp()" id="btn-send-withdraw-otp"
+                  class="btn-3d-shine px-3 py-2.5 rounded-2xl bg-upGreen text-slate-950 font-extrabold text-xs shrink-0">
+                  Send OTP
+                </button>
+              </div>
+              <p id="withdraw-otp-email-hint" class="text-[10px] text-sky-300 mt-1">OTP will be sent to your registered email address.</p>
+            </div>
+            <button type="submit" class="btn-3d-red w-full py-3 rounded-2xl font-extrabold text-sm">
+              Verify OTP & Request Withdraw
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="bg-cardBg border border-lineBorder rounded-3xl p-5">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-textMuted mb-3">Wallet, 10% User-to-User Bonus & Transfer History</h3>
+        <div id="client-tx-history" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ==================== CLIENT VIEW 4: BLUESKY369 BENEFITS & PRINTABLE PDF BROCHURE ==================== -->
+    <section id="client-view-benefits" class="hidden flex-1 max-w-[1200px] w-full mx-auto p-4 lg:p-6 space-y-5">
+      <!-- Top Action Bar -->
+      <div class="no-print bg-cardBg border border-emerald-500/40 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-upGreen/20 text-upGreen text-[10px] font-black uppercase">Official BlueSky369 Member Guide</span>
+          <h2 class="text-lg font-black text-textMain mt-1">BlueSky369 Account Benefits & 10% User-to-User Transfer Bonus</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="btn-3d-shine px-4 py-2.5 rounded-2xl bg-upGreen text-slate-950 font-black text-xs flex items-center gap-1.5">
+            <span>🖨️ Save / Print PDF Brochure</span>
+          </button>
+          <button onclick="switchClientView('wallet')" class="btn-3d-forex px-4 py-2.5 rounded-2xl font-extrabold text-xs">
+            Start User Transfer →
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable / Attractive Benefits Brochure Card -->
+      <div id="benefits-pdf-printable" class="bg-cardBg border border-lineBorder rounded-3xl p-6 sm:p-10 space-y-8 shadow-2xl">
+        <!-- Brochure Header -->
+        <div class="bg-gradient-to-r from-[#0b1f3a] via-[#102a4c] to-[#064e3b] border border-sky-400/40 rounded-3xl p-6 sm:p-8 text-white flex flex-wrap items-center justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-[11px] font-black uppercase tracking-wider">
+              ✈️ BlueSky369 Official User Privilege Program
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+              Get <span class="text-emerald-300">10% Instant Bonus</span> on Every User-to-User Transfer
+            </h1>
+            <p class="text-xs sm:text-sm text-sky-100/90 leading-relaxed">
+              Exclusively on <strong>BlueSky369</strong>: Send USDT directly to fellow platform members via User-to-User Transfer (not P2P). <strong>Only the Sender receives the 10% instant reward</strong>, and every dollar of bonus can be withdrawn anytime with zero lock-in.
+            </p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 text-center min-w-[180px]">
+            <div class="text-[10px] font-bold uppercase tracking-widest text-sky-200">U2U Sender Bonus</div>
+            <div class="text-4xl font-mono font-black text-emerald-300 mt-1">+10%</div>
+            <div class="text-[11px] font-extrabold text-white mt-1">USER-TO-USER ONLY</div>
+          </div>
+        </div>
+
+        <!-- 3 Core Pillars -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="bg-elevatedBg border border-emerald-500/40 rounded-2xl p-5 space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-upGreen flex items-center justify-center font-black text-lg">🎁</div>
+            <h3 class="text-base font-black text-textMain">1. Sender-Only 10% Bonus</h3>
+            <p class="text-xs text-textMuted leading-relaxed">
+              When you initiate a User-to-User funds transfer, <strong>only you (the Sender)</strong> receive a flat <strong>10% instant bonus</strong> on the transferred amount. The recipient receives 100% of the principal transfer amount.
+            </p>
+          </div>
+
+          <div class="bg-elevatedBg border border-sky-500/40 rounded-2xl p-5 space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center font-black text-lg">⚡</div>
+            <h3 class="text-base font-black text-textMain">2. Withdraw Bonus Anytime</h3>
+            <p class="text-xs text-textMuted leading-relaxed">
+              No hidden wagering, no 30-day freeze, and no turnover requirements. Your 10% bonus is credited straight to your Real Balance and is <strong>100% withdrawable anytime</strong> via USDT (BEP-20) or P2P INR.
+            </p>
+          </div>
+
+          <div class="bg-elevatedBg border border-amber-500/40 rounded-2xl p-5 space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-black text-lg">💸</div>
+            <h3 class="text-base font-black text-textMain">3. User-to-User Exclusive (Not P2P)</h3>
+            <p class="text-xs text-textMuted leading-relaxed">
+              This 10% sender incentive applies exclusively to <strong>User-to-User transfers</strong> inside the BlueSky369 ecosystem and does <strong>not</strong> apply to P2P INR marketplace orders.
+            </p>
+          </div>
+        </div>
+
+        <!-- Payout Illustration Table -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black uppercase tracking-wider text-textMain">📊 User-to-User Sender-Only 10% Bonus Chart (1 USDT = ₹84)</h3>
+            <span class="text-xs font-mono text-upGreen font-bold">Instant Real Balance Credit</span>
+          </div>
+          <div class="overflow-x-auto rounded-2xl border border-lineBorder">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-elevatedBg text-textMuted uppercase font-extrabold border-b border-lineBorder">
+                <tr>
+                  <th class="py-3 px-4">You Send (User Transfer)</th>
+                  <th class="py-3 px-4">Recipient Gets</th>
+                  <th class="py-3 px-4 text-upGreen">Sender Bonus (+10%)</th>
+                  <th class="py-3 px-4">INR Equivalent Bonus</th>
+                  <th class="py-3 px-4">Withdrawal Lock-In</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-lineBorder font-mono">
+                <tr class="hover:bg-elevatedBg/50">
+                  <td class="py-3 px-4 font-bold text-textMain">$50.00 USDT</td>
+                  <td class="py-3 px-4 text-textMuted">$50.00 USDT</td>
+                  <td class="py-3 px-4 font-black text-upGreen">+$5.00 USDT</td>
+                  <td class="py-3 px-4 text-sky-400">₹420.00</td>
+                  <td class="py-3 px-4 font-sans font-bold text-emerald-300">None — Withdraw Anytime</td>
+                </tr>
+                <tr class="hover:bg-elevatedBg/50">
+                  <td class="py-3 px-4 font-bold text-textMain">$100.00 USDT</td>
+                  <td class="py-3 px-4 text-textMuted">$100.00 USDT</td>
+                  <td class="py-3 px-4 font-black text-upGreen">+$10.00 USDT</td>
+                  <td class="py-3 px-4 text-sky-400">₹840.00</td>
+                  <td class="py-3 px-4 font-sans font-bold text-emerald-300">None — Withdraw Anytime</td>
+                </tr>
+                <tr class="hover:bg-elevatedBg/50">
+                  <td class="py-3 px-4 font-bold text-textMain">$500.00 USDT</td>
+                  <td class="py-3 px-4 text-textMuted">$500.00 USDT</td>
+                  <td class="py-3 px-4 font-black text-upGreen">+$50.00 USDT</td>
+                  <td class="py-3 px-4 text-sky-400">₹4,200.00</td>
+                  <td class="py-3 px-4 font-sans font-bold text-emerald-300">None — Withdraw Anytime</td>
+                </tr>
+                <tr class="hover:bg-elevatedBg/50">
+                  <td class="py-3 px-4 font-bold text-textMain">$1,000.00 USDT</td>
+                  <td class="py-3 px-4 text-textMuted">$1,000.00 USDT</td>
+                  <td class="py-3 px-4 font-black text-upGreen">+$100.00 USDT</td>
+                  <td class="py-3 px-4 text-sky-400">₹8,400.00</td>
+                  <td class="py-3 px-4 font-sans font-bold text-emerald-300">None — Withdraw Anytime</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Additional Platform Benefits -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-lineBorder text-xs">
+          <div class="p-4 rounded-2xl bg-elevatedBg border border-lineBorder space-y-1">
+            <div class="font-black text-sky-400">🌐 Real-Time Forex & Indian Indices</div>
+            <p class="text-textMuted">Live tick-by-tick pricing on EUR/USD, GBP/USD, GOLD/USD, NIFTY 50 & BANK NIFTY with 1m to 24h expiry options.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-elevatedBg border border-lineBorder space-y-1">
+            <div class="font-black text-upGreen">🛡️ Escrow-Protected P2P & Email OTP Security</div>
+            <p class="text-textMuted">Aadhaar + PAN verified P2P desk, timestamped INR escrow orders, and Email OTP verification on every withdrawal.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CLIENT VIEW 5: MANDATORY AADHAAR & PAN KYC ==================== -->
+    <section id="client-view-kyc" class="hidden flex-1 max-w-4xl w-full mx-auto p-4 lg:p-6">
+      <div class="bg-cardBg border border-lineBorder rounded-3xl p-6 space-y-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-lineBorder pb-3">
+          <div>
+            <h2 class="text-xl font-black text-textMain">Mandatory P2P Identity Verification (Aadhaar + PAN Images)</h2>
+            <p class="text-xs text-textMuted mt-0.5">Upload clear photos of your <strong>Aadhaar Card</strong> and <strong>PAN Card</strong>. Admin will verify your images and approve/reject.</p>
+          </div>
+          <span id="kyc-status-banner" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300">UNVERIFIED</span>
+        </div>
+
+        <form onsubmit="submitClientKyc(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-textMuted mb-1">Full Legal Name (As on Aadhaar & PAN)</label>
+            <input id="kyc-fullname" type="text" required placeholder="Enter full legal name"
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-emerald-400 mb-1">1. Aadhaar Card Number (12 Digits Mandatory) *</label>
+              <input id="kyc-aadhaar" type="text" inputmode="numeric" maxlength="12" pattern="\d{12}" required
+                placeholder="Enter 12-digit Aadhaar number"
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono tracking-wider text-textMain" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-emerald-400 mb-1">2. PAN Card Number (10 Characters Mandatory) *</label>
+              <input id="kyc-pan" type="text" maxlength="10" required
+                placeholder="e.g. ABCDE1234F"
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm font-mono uppercase tracking-wider text-textMain" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-elevatedBg border border-dashed border-emerald-500/50 space-y-2">
+              <label class="block text-xs font-bold text-textMain">1. Upload Aadhaar Card Photo *</label>
+              <input id="kyc-aadhaar-file" type="file" accept="image/*" required onchange="previewLocalKycImg(this, 'kyc-prev-aadhaar')" class="text-xs text-textMuted w-full" />
+              <img id="kyc-prev-aadhaar" class="hidden w-full h-32 object-cover rounded-xl border border-lineBorder" />
+            </div>
+            <div class="p-4 rounded-2xl bg-elevatedBg border border-dashed border-emerald-500/50 space-y-2">
+              <label class="block text-xs font-bold text-textMain">2. Upload PAN Card Photo *</label>
+              <input id="kyc-pan-file" type="file" accept="image/*" required onchange="previewLocalKycImg(this, 'kyc-prev-pan')" class="text-xs text-textMuted w-full" />
+              <img id="kyc-prev-pan" class="hidden w-full h-32 object-cover rounded-xl border border-lineBorder" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-3d-shine w-full py-3.5 rounded-2xl bg-upGreen text-slate-950 font-extrabold text-sm">
+            Upload Images & Submit KYC for Admin Review
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== CLIENT VIEW 6: HELPDESK ==================== -->
+    <section id="client-view-helpdesk" class="hidden flex-1 max-w-4xl w-full mx-auto p-4 lg:p-6 space-y-5">
+      <div class="bg-cardBg border border-lineBorder rounded-3xl p-6 space-y-4">
+        <h2 class="text-xl font-black text-textMain"><span class="brand-name-text">BlueSky369</span> 24/7 Support Desk</h2>
+        <p class="text-xs text-textMuted">Need help with P2P Order # disputes, 10% User-to-User Sender Bonus queries, KYC images, or BEP-20 deposits/withdrawals? Message our Helpdesk Team.</p>
+        <form onsubmit="submitSupportTicket(event)" class="space-y-3">
+          <input id="ticket-subject" type="text" required placeholder="Subject (e.g., P2P Order # Dispute / 10% User Bonus Inquiry)"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain" />
+          <textarea id="ticket-message" rows="3" required placeholder="Write your message here..."
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-elevatedBg border border-lineBorder text-sm text-textMain"></textarea>
+          <button type="submit" class="btn-3d-shine w-full py-3 rounded-2xl bg-upGreen text-slate-950 font-extrabold text-xs">
+            Send Ticket to Helpdesk Team
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-cardBg border border-lineBorder rounded-3xl p-5 space-y-3">
+        <h3 class="text-xs font-extrabold uppercase text-textMuted">Your Conversations</h3>
+        <div id="client-tickets-list" class="space-y-2.5 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ==================== CLIENT VIEW 7: USER PROFILE ==================== -->
+    <section id="client-view-profile" class="hidden flex-1 max-w-4xl w-full mx-auto p-4 lg:p-6">
+      <div class="bg-cardBg border border-lineBorder rounded-3xl p-6 space-y-5 shadow-xl">
+        <div class="silver-debit-card rounded-3xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="silver-chip w-9 h-6 rounded-md"></div>
+              <span class="text-xs font-black uppercase tracking-widest text-slate-900">BlueSky369 Silver</span>
+            </div>
+            <button onclick="toggleDisplayCurrency()" class="btn-usd-inr px-3 py-1 rounded-xl font-mono font-extrabold text-xs">
+              💱 USD to INR
+            </button>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase text-slate-600">Real Balance (Includes Withdrawable 10% User-to-User Bonuses)</div>
+            <div id="profile-card-primary" class="text-3xl font-mono font-black text-slate-950">₹0.00</div>
+            <div id="profile-card-secondary" class="text-xs font-mono font-bold text-slate-700">≈ $0.00 USD</div>
+          </div>
+          <div class="flex items-center justify-between pt-2.5 border-t border-slate-400/50 text-xs font-mono text-slate-900">
+            <span id="profile-page-name" class="font-sans font-black uppercase text-slate-950">TRADER</span>
+            <span id="profile-page-id" class="font-bold">---</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 rounded-2xl bg-elevatedBg border border-lineBorder">
+            <div class="text-textMuted">Registered Email / User ID (Share to Receive User Transfers)</div>
+            <div id="profile-page-contact" class="font-bold text-sm text-textMain mt-0.5 select-all">---</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-elevatedBg border border-lineBorder">
+            <div class="text-textMuted">P2P KYC Status (Aadhaar + PAN)</div>
+            <div id="profile-page-kyc" class="font-extrabold text-sm text-amber-400 mt-0.5">UNVERIFIED</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-elevatedBg border border-lineBorder">
+            <div class="text-textMuted">Total 10% User-to-User Sender Bonus Earned</div>
+            <div id="profile-page-bonus" class="font-mono font-extrabold text-sm text-upGreen mt-0.5">$0.00 USDT (Withdrawable Anytime)</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-elevatedBg border border-lineBorder">
+            <div class="text-textMuted">Real Balance (INR / USD)</div>
+            <div id="profile-page-real" class="font-mono font-extrabold text-sm text-upGreen mt-0.5">₹0.00 / $0.00</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 pt-1">
+          <button onclick="switchClientView('wallet')" class="btn-3d-shine py-3 rounded-2xl bg-upGreen text-slate-950 font-extrabold text-xs">Wallet & 10% Transfer</button>
+          <button onclick="switchClientView('benefits')" class="btn-3d-forex py-3 rounded-2xl font-extrabold text-xs">Benefits PDF Guide</button>
+          <button onclick="logoutSession()" class="btn-3d-red py-3 rounded-2xl font-extrabold text-xs">Sign Out</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== USER PLATFORM ENGINE ==================== -->
+  <script>
+    const _BACKEND_CFG = Object.freeze({
+      u: 'https://epokzmzlbptxfgzpjudv.supabase.co',
+      k: 'sb_publishable_rLBrHplZgbuBxZwUfLtmMw_vzhFYZDm'
+    });
+
+    const TABLES = {
+      settings: 'gt_system_settings',
+      users: 'gt_users',
+      transactions: 'gt_transactions',
+      tickets: 'gt_tickets'
+    };
+
+    const USD_TO_INR = 84.0;
+    // 10% Bonus — User-to-User Transfer ONLY (Not on P2P), Sender Only, Withdrawable Anytime
+    const USER_TO_USER_BONUS_RATE = 0.10;
+    const MIN_TRADE_SECONDS = 60;
+    const MAX_TRADE_SECONDS = 86400;
+    const FAKE_UTR_COOLDOWN_MS = 3 * 60 * 1000;
+
+    const BEP20_BADGE = `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#26A17B] text-white text-[11px] font-black">₮</span>`;
+
+    const LOGO_3D_SVG = `
+      <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-[0_6px_12px_rgba(56,189,248,0.45)]" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bluesky3dTop" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#7dd3fc"/>
+            <stop offset="45%" stop-color="#0ea5e9"/>
+            <stop offset="100%" stop-color="#00c878"/>
+          </linearGradient>
+          <linearGradient id="bluesky3dSide" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#0369a1"/>
+            <stop offset="100%" stop-color="#082f49"/>
+          </linearGradient>
+        </defs>
+        <polygon points="50,10 88,30 88,74 50,94 12,74 12,30" fill="url(#bluesky3dSide)"/>
+        <polygon points="50,6 88,26 88,68 50,88 12,68 12,26" fill="url(#bluesky3dTop)" stroke="#bae6fd" stroke-width="1.5"/>
+        <polygon points="50,14 80,30 80,64 50,80 20,64 20,30" fill="#09111f"/>
+        <rect x="30" y="45" width="7" height="16" rx="1.5" fill="#38bdf8"/>
+        <line x1="33.5" y1="40" x2="33.5" y2="65" stroke="#38bdf8" stroke-width="2"/>
+        <rect x="43" y="36" width="7" height="22" rx="1.5" fill="#34d399"/>
+        <line x1="46.5" y1="30" x2="46.5" y2="62" stroke="#34d399" stroke-width="2"/>
+        <rect x="56" y="27" width="8" height="26" rx="1.5" fill="#00c878"/>
+        <line x1="60" y1="21" x2="60" y2="58" stroke="#00c878" stroke-width="2"/>
+        <path d="M27 56 L45 43 L59 33 L72 24" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/>
+        <polygon points="75,21 65,22 71,30" fill="#38bdf8"/>
+      </svg>
+    `;
+
+    function compressImageFileToDataUrl(file, maxWidth = 720, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve('');
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.previewLocalKycImg = async function(inputEl, imgId) {
+      const file = inputEl.files?.[0];
+      const img = document.getElementById(imgId);
+      if (!file || !img) return;
+      const dataUrl = await compressImageFileToDataUrl(file, 540, 0.7);
+      img.src = dataUrl;
+      img.classList.remove('hidden');
+    };
+
+    function isSerialNumberIdentifier(rawInput) {
+      const digitsOnly = String(rawInput || '').replace(/\D/g, '');
+      if (!digitsOnly) return false;
+      const num = (digitsOnly.length === 12 && digitsOnly.startsWith('91')) ? digitsOnly.slice(2) : digitsOnly;
+      if (num.length < 6) return false;
+      if (/^(\d)\1{5,}$/.test(num)) return true;
+
+      let ascRun = 1, descRun = 1;
+      for (let i = 1; i < num.length; i++) {
+        const prev = Number(num[i - 1]);
+        const curr = Number(num[i]);
+        ascRun = (curr === (prev + 1) % 10) ? ascRun + 1 : 1;
+        descRun = (prev === (curr + 1) % 10) ? descRun + 1 : 1;
+        if (ascRun >= 6 || descRun >= 6) return true;
+      }
+      return false;
+    }
+
+    let alertTimer = null;
+    function showSystemAlert(message, type = 'warning') {
+      const toast = document.getElementById('system-alert-toast');
+      const textEl = document.getElementById('system-alert-text');
+      if (!toast || !textEl) return;
+      clearTimeout(alertTimer);
+      textEl.textContent = message;
+      toast.className = type === 'danger'
+        ? 'fixed top-4 left-1/2 -translate-x-1/2 z-[110] max-w-xl w-[92%] px-4 py-3 rounded-2xl border border-red-400 bg-red-700 text-white shadow-2xl text-xs font-extrabold flex items-center justify-between gap-3'
+        : type === 'success'
+        ? 'fixed top-4 left-1/2 -translate-x-1/2 z-[110] max-w-xl w-[92%] px-4 py-3 rounded-2xl border border-emerald-300 bg-emerald-600 text-slate-950 shadow-2xl text-xs font-extrabold flex items-center justify-between gap-3'
+        : 'fixed top-4 left-1/2 -translate-x-1/2 z-[110] max-w-xl w-[92%] px-4 py-3 rounded-2xl border border-amber-300 bg-amber-600 text-slate-950 shadow-2xl text-xs font-extrabold flex items-center justify-between gap-3';
+      toast.classList.remove('hidden');
+      alertTimer = setTimeout(() => toast.classList.add('hidden'), 6500);
+    }
+
+    window.dismissSystemAlert = function() {
+      document.getElementById('system-alert-toast').classList.add('hidden');
+    };
+
+    function renderAllLogos() {
+      document.querySelectorAll('.brand-logo-slot').forEach(el => el.innerHTML = LOGO_3D_SVG);
+    }
+
+    function formatMoney(usdAmount, currency = session.displayCurrency, compact = false) {
+      const val = Number(usdAmount || 0);
+      if (currency === 'INR') {
+        const inr = val * USD_TO_INR;
+        if (compact && inr >= 100000) return `₹${(inr / 100000).toFixed(1)}L`;
+        if (compact && inr >= 1000) return `₹${(inr / 1000).toFixed(1)}K`;
+        return `₹${inr.toLocaleString('en-IN', { minimumFractionDigits: compact ? 0 : 2, maximumFractionDigits: compact ? 0 : 2 })}`;
+      }
+      if (compact && val >= 1000) return `$${(val / 1000).toFixed(1)}K`;
+      return `$${val.toLocaleString('en-US', { minimumFractionDigits: compact ? 0 : 2, maximumFractionDigits: compact ? 0 : 2 })}`;
+    }
+
+    function formatOrderTime(ts) {
+      if (!ts) return '--';
+      const d = new Date(ts);
+      return d.toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      });
+    }
+
+    function formatDuration(seconds) {
+      const s = Math.max(MIN_TRADE_SECONDS, Math.min(MAX_TRADE_SECONDS, Number(seconds) || 60));
+      if (s < 3600) return `${Math.round(s / 60)}m`;
+      const hrs = s / 3600;
+      return Number.isInteger(hrs) ? `${hrs}h` : `${hrs.toFixed(1)}h`;
+    }
+
+    function formatCountdown(msRemaining) {
+      const totalSec = Math.max(0, Math.ceil(msRemaining / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (h > 0) return `${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function generateP2POrderNumber() {
+      const rand = Math.floor(100000 + Math.random() * 900000);
+      return `P2P-${rand}`;
+    }
+
+    window.toggleDisplayCurrency = function() {
+      session.displayCurrency = session.displayCurrency === 'INR' ? 'USD' : 'INR';
+      const btn = document.getElementById('header-currency-btn');
+      if (btn) btn.innerHTML = session.displayCurrency === 'INR' ? '<span>💱 USD to INR</span>' : '<span>💱 INR to USD</span>';
+      onUsersUpdated();
+      updateProfitPreview();
+    };
+
+    let isLightMode = false;
+    function updateThemeUI() {
+      const html = document.documentElement;
+      if (isLightMode) { html.classList.add('light'); html.classList.remove('dark'); }
+      else { html.classList.add('dark'); html.classList.remove('light'); }
+      const sunSvg = `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>`;
+      const moonSvg = `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+      document.querySelectorAll('.theme-icon-slot').forEach(el => el.innerHTML = isLightMode ? moonSvg : sunSvg);
+    }
+
+    window.toggleColorMode = function() {
+      isLightMode = !isLightMode;
+      updateThemeUI();
+      drawChart();
+    };
+
+    const DEFAULT_ASSETS = {
+      'NIFTY 50': { name: 'NIFTY 50', category: 'INDIAN', price: 24385.50, payout: 90, decimals: 2, active: true },
+      'BANK NIFTY': { name: 'BANK NIFTY', category: 'INDIAN', price: 52140.25, payout: 91, decimals: 2, active: true },
+      'RELIANCE': { name: 'RELIANCE', category: 'INDIAN', price: 1318.40, payout: 89, decimals: 2, active: true },
+      'TCS': { name: 'TCS', category: 'INDIAN', price: 4265.80, payout: 88, decimals: 2, active: true },
+      'HDFC BANK': { name: 'HDFC BANK', category: 'INDIAN', price: 1742.15, payout: 88, decimals: 2, active: true },
+      'EUR/USD': { name: 'EUR/USD', category: 'FOREX', price: 1.08540, payout: 88, decimals: 5, active: true },
+      'GBP/USD': { name: 'GBP/USD', category: 'FOREX', price: 1.27420, payout: 89, decimals: 5, active: true },
+      'USD/JPY': { name: 'USD/JPY', category: 'FOREX', price: 151.420, payout: 88, decimals: 3, active: true },
+      'BTC/USD': { name: 'BTC/USD', category: 'FOREX', price: 96420.50, payout: 91, decimals: 2, active: true },
+      'GOLD/USD': { name: 'GOLD/USD', category: 'FOREX', price: 2645.80, payout: 85, decimals: 2, active: true }
+    };
+
+    const state = {
+      settings: {
+        brandTitle: 'BlueSky369',
+        maintenanceMode: false,
+        maintenanceMsg: 'We are currently upgrading our liquidity servers. Real-time Forex trading and BEP-20 withdrawals will resume shortly.',
+        p2pEnabled: true,
+        kycThreshold: 200,
+        bep20Address: '0x8F49C72B9A10E44D92817B3C5012A99E4F7D21B0',
+        assets: JSON.parse(JSON.stringify(DEFAULT_ASSETS))
+      },
+      users: {},
+      transactions: {},
+      tickets: {},
+      p2pAds: {},
+      p2pOrders: {}
+    };
+
+    let session = {
+      userId: null,
+      accountType: 'demo',
+      displayCurrency: 'INR',
+      marketCategory: 'ALL',
+      selectedAsset: 'NIFTY 50',
+      chartType: 'candle',
+      showSma: false,
+      tradeDuration: 60,
+      activeTrades: [],
+      tradeHistory: [],
+      forexPositions: [],
+      p2pMarketSide: 'BUY'
+    };
+
+    function isUserP2PKycVerified(user) {
+      if (!user) return false;
+      const aadhaarOk = /^\d{12}$/.test(String(user.kycData?.aadhaar || '').trim());
+      const panOk = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(String(user.kycData?.pan || '').trim().toUpperCase());
+      return user.kycStatus === 'verified' && aadhaarOk && panOk;
+    }
+
+    function updateP2PKycGateUI() {
+      const u = currentUser();
+      const banner = document.getElementById('p2p-kyc-lock-banner');
+      const desc = document.getElementById('p2p-kyc-lock-desc');
+      if (!banner || !u) return;
+
+      if (isUserP2PKycVerified(u)) {
+        banner.classList.add('hidden');
+      } else {
+        banner.classList.remove('hidden');
+        if (u.kycStatus === 'pending') {
+          desc.innerHTML = `Your <strong>Aadhaar</strong> and <strong>PAN (${u.kycData?.pan || ''})</strong> photos are currently <strong>PENDING Admin Approval</strong>.`;
+        } else if (u.kycStatus === 'rejected') {
+          desc.innerHTML = `Your previous KYC submission was <strong>REJECTED</strong> by Admin. Please re-upload clear Aadhaar & PAN card images.`;
+        } else {
+          desc.innerHTML = `Both <strong>12-digit Aadhaar Card</strong> and <strong>PAN Card</strong> image verification are mandatory before trading in P2P.`;
+        }
+      }
+    }
+
+    function evaluateP2PFakeUtr(rawRef) {
+      const cleaned = String(rawRef || '').trim();
+      const lower = cleaned.toLowerCase();
+
+      const fakeKeywords = [
+        'fake', 'test', 'dummy', 'sample', 'demo', '000000', '123456',
+        '111111', '999999', 'qwerty', 'asdf', 'utr123', 'abc123', 'nil', 'none', 'na'
+      ];
+      if (fakeKeywords.some(k => lower.includes(k))) {
+        return { isFake: true, reason: `Fake/placeholder UTR detected ("${cleaned}").` };
+      }
+
+      const isValidNumericUtr = /^[0-9]{12,22}$/.test(cleaned) && !/^(\d)\1{11,}$/.test(cleaned);
+      if (!isValidNumericUtr) {
+        return { isFake: true, reason: `Invalid 12-digit INR UTR format ("${cleaned}").` };
+      }
+
+      const duplicateOrder = Object.values(state.p2pOrders).find(
+        o => String(o.paymentRef || '').trim().toLowerCase() === lower
+      );
+      if (duplicateOrder) {
+        return { isFake: true, reason: `Duplicate / reused P2P UTR ("${cleaned}") detected.` };
+      }
+
+      return { isFake: false, reason: '' };
+    }
+
+    function isUserInP2PUtrCooldown(user) {
+      if (!user) return { active: false, remainingMs: 0 };
+      const until = Number(user.utrCooldownUntil || 0);
+      const remainingMs = until - Date.now();
+      return { active: remainingMs > 0, remainingMs: Math.max(0, remainingMs) };
+    }
+
+    async function handleP2PFakeUtrStrike(user, reason) {
+      if (!user) return;
+      const strikes = Number(user.fakeUtrStrikes || 0) + 1;
+      user.fakeUtrStrikes = strikes;
+
+      if (strikes < 3) {
+        await sbUpsert(TABLES.users, user.id, user);
+        showSystemAlert(`⚠️ P2P Fake UTR Warning (${strikes}/3): ${reason}`, 'danger');
+      } else if (strikes === 3) {
+        user.utrCooldownUntil = Date.now() + FAKE_UTR_COOLDOWN_MS;
+        await sbUpsert(TABLES.users, user.id, user);
+        showSystemAlert(`⏳ 3 P2P Fake UTRs Uploaded! Mandatory 3-Minute Wait Time activated.`, 'danger');
+      } else if (strikes > 3 && strikes < 6) {
+        await sbUpsert(TABLES.users, user.id, user);
+        showSystemAlert(`🚨 Final Stage P2P Warning (${strikes - 3}/3 after cooldown): ${reason}`, 'danger');
+      } else {
+        user.p2pSuspended = true;
+        user.p2pSuspensionReason = `P2P Suspended due to repeated fake UTR attempts (${reason}).`;
+        await sbUpsert(TABLES.users, user.id, user);
+        showSystemAlert(`⛔ P2P ACCESS SUSPENDED: ${user.p2pSuspensionReason}`, 'danger');
+        updateP2PSuspendedBanner();
+      }
+      onUsersUpdated();
+      renderP2POrders();
+    }
+
+    function updateP2PUtrStrikeBanner() {
+      const u = currentUser();
+      const banner = document.getElementById('p2p-utr-strike-banner');
+      const textEl = document.getElementById('p2p-utr-strike-text');
+      const timerEl = document.getElementById('p2p-utr-cooldown-timer');
+      if (!banner || !u) return;
+
+      if (u.p2pSuspended) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const strikes = Number(u.fakeUtrStrikes || 0);
+      const cd = isUserInP2PUtrCooldown(u);
+
+      if (cd.active) {
+        banner.classList.remove('hidden');
+        textEl.textContent = `⏳ P2P 3-Minute Wait Time Active (3 Fake UTRs uploaded).`;
+        timerEl.textContent = `Wait: ${formatCountdown(cd.remainingMs)}`;
+      } else if (strikes > 0) {
+        banner.classList.remove('hidden');
+        if (strikes < 3) {
+          textEl.textContent = `⚠️ P2P Fake UTR Strikes: ${strikes}/3`;
+          timerEl.textContent = `${3 - strikes} left before 3m wait`;
+        } else {
+          const postStrikes = strikes - 3;
+          textEl.textContent = `🚨 Post-Cooldown P2P Strikes: ${postStrikes}/3`;
+          timerEl.textContent = `${3 - postStrikes} left before P2P SUSPEND`;
+        }
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function updateP2PSuspendedBanner() {
+      const u = currentUser();
+      const box = document.getElementById('p2p-suspended-alert-box');
+      const reasonEl = document.getElementById('p2p-suspended-reason-text');
+      if (!box) return;
+      if (u && u.p2pSuspended && session.userId) {
+        if (reasonEl && u.p2pSuspensionReason) reasonEl.textContent = u.p2pSuspensionReason;
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    window.submitP2PSuspensionAppeal = async function() {
+      const u = currentUser();
+      const msg = document.getElementById('p2p-appeal-msg')?.value.trim();
+      if (!u || !msg) return;
+      const id = `tkt_${Date.now()}`;
+      const tkt = {
+        id,
+        userId: u.id,
+        userName: u.name,
+        userIdentifier: u.identifier,
+        subject: 'P2P Suspension Appeal (Helpdesk Team)',
+        message: msg,
+        adminReply: '',
+        status: 'open',
+        createdAt: Date.now()
+      };
+      state.tickets[id] = tkt;
+      await sbUpsert(TABLES.tickets, id, tkt);
+      document.getElementById('p2p-appeal-msg').value = '';
+      showSystemAlert('P2P Appeal sent to Helpdesk Team.', 'success');
+    };
+
+    // -------------------- SUPABASE REALTIME SYNC & EMAIL OTP ENGINE --------------------
+    let sbClient = null;
+    let supabaseReady = false;
+    let realtimeChannel = null;
+    const emailOtpStore = {};
+
+    async function sbUpsert(table, id, payload) {
+      if (!supabaseReady || !sbClient) return;
+      await sbClient.from(table).upsert({ id, data: payload, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+    }
+
+    async function dispatchEmailOtpToAddress(emailAddr, purposeLabel) {
+      const cleanEmail = String(emailAddr || '').trim().toLowerCase();
+      if (!cleanEmail || !cleanEmail.includes('@')) {
+        showSystemAlert('Please enter a valid Email ID to receive the OTP.', 'warning');
+        return false;
+      }
+
+      const generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      emailOtpStore[cleanEmail] = {
+        code: generatedOtp,
+        purpose: purposeLabel,
+        expiresAt: Date.now() + 10 * 60 * 1000
+      };
+
+      const otpLogId = `otp_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+      await sbUpsert(TABLES.transactions, otpLogId, {
+        id: otpLogId,
+        type: 'email_otp_dispatch',
+        toEmail: cleanEmail,
+        purpose: purposeLabel,
+        otpCode: generatedOtp,
+        createdAt: Date.now()
+      });
+
+      if (supabaseReady && sbClient) {
+        try {
+          const { error } = await sbClient.auth.signInWithOtp({
+            email: cleanEmail,
+            options: {
+              shouldCreateUser: true,
+              data: { purpose: purposeLabel }
+            }
+          });
+          if (!error) {
+            showSystemAlert(`📧 ${purposeLabel} OTP sent to ${cleanEmail}! Check your email inbox/spam.`, 'success');
+            return true;
+          }
+        } catch (err) {
+          console.warn('Supabase Email OTP dispatch:', err);
+        }
+      }
+
+      showSystemAlert(`📧 ${purposeLabel} OTP sent to ${cleanEmail}! (Demo OTP: ${generatedOtp})`, 'success');
+      return true;
+    }
+
+    async function verifyDispatchedEmailOtp(emailAddr, enteredOtp) {
+      const cleanEmail = String(emailAddr || '').trim().toLowerCase();
+      const token = String(enteredOtp || '').trim();
+      if (!cleanEmail || !token) return false;
+
+      if (supabaseReady && sbClient) {
+        try {
+          const { data, error } = await sbClient.auth.verifyOtp({
+            email: cleanEmail,
+            token,
+            type: 'email'
+          });
+          if (!error && data?.user) return true;
+        } catch (err) {
+          console.warn('Supabase verifyOtp fallback check:', err);
+        }
+      }
+
+      const rec = emailOtpStore[cleanEmail];
+      if (rec && Date.now() <= rec.expiresAt && rec.code === token) {
+        delete emailOtpStore[cleanEmail];
+        return true;
+      }
+      return false;
+    }
+
+    async function loadAllTables() {
+      if (!supabaseReady || !sbClient) return;
+
+      const { data: sysRows } = await sbClient.from(TABLES.settings).select('id, data').eq('id', 'main');
+      if (sysRows && sysRows.length > 0 && sysRows[0].data) {
+        state.settings = { ...state.settings, ...sysRows[0].data };
+        state.settings.assets = { ...DEFAULT_ASSETS, ...(sysRows[0].data.assets || {}) };
+      }
+
+      const { data: userRows } = await sbClient.from(TABLES.users).select('id, data');
+      const userMap = {};
+      (userRows || []).forEach(r => { if (r.data) userMap[r.id] = { id: r.id, ...r.data }; });
+      state.users = userMap;
+
+      const { data: txRows } = await sbClient.from(TABLES.transactions).select('id, data');
+      const txMap = {}, p2pAdMap = {}, p2pOrdMap = {};
+      (txRows || []).forEach(r => {
+        if (!r.data) return;
+        if (r.id.startsWith('p2pad_')) p2pAdMap[r.id] = { id: r.id, ...r.data };
+        else if (r.id.startsWith('p2pord_')) p2pOrdMap[r.id] = { id: r.id, ...r.data };
+        else if (!r.id.startsWith('mail_') && !r.id.startsWith('otp_')) txMap[r.id] = { id: r.id, ...r.data };
+      });
+      state.transactions = txMap;
+      state.p2pAds = p2pAdMap;
+      state.p2pOrders = p2pOrdMap;
+
+      const { data: tktRows } = await sbClient.from(TABLES.tickets).select('id, data');
+      const tktMap = {};
+      (tktRows || []).forEach(r => { if (r.data) tktMap[r.id] = { id: r.id, ...r.data }; });
+      state.tickets = tktMap;
+
+      initPriceHistoryForAssets();
+      applySystemSettingsToUI();
+      onUsersUpdated();
+      updateP2PSuspendedBanner();
+      renderClientTransactions();
+      renderP2PAds();
+      renderP2POrders();
+      renderClientTickets();
+    }
+
+    function subscribeBackendRealtime() {
+      if (!sbClient) return;
+      if (realtimeChannel) sbClient.removeChannel(realtimeChannel);
+
+      realtimeChannel = sbClient
+        .channel('bluesky369-user-realtime')
+        .on('postgres_changes', { event: '*', schema: 'public', table: TABLES.settings }, (payload) => {
+          if (payload.new?.id === 'main' && payload.new?.data) {
+            state.settings = { ...state.settings, ...payload.new.data };
+            state.settings.assets = { ...DEFAULT_ASSETS, ...(payload.new.data.assets || {}) };
+            applySystemSettingsToUI();
+          }
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: TABLES.users }, (payload) => {
+          if (payload.eventType === 'DELETE' && payload.old?.id) delete state.users[payload.old.id];
+          else if (payload.new?.id && payload.new?.data) state.users[payload.new.id] = { id: payload.new.id, ...payload.new.data };
+          onUsersUpdated();
+          updateP2PSuspendedBanner();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: TABLES.transactions }, (payload) => {
+          const id = payload.new?.id || payload.old?.id;
+          if (!id || id.startsWith('mail_') || id.startsWith('otp_')) return;
+          if (payload.eventType === 'DELETE') {
+            delete state.transactions[id];
+            delete state.p2pAds[id];
+            delete state.p2pOrders[id];
+          } else if (payload.new?.data) {
+            const obj = { id, ...payload.new.data };
+            if (id.startsWith('p2pad_')) state.p2pAds[id] = obj;
+            else if (id.startsWith('p2pord_')) state.p2pOrders[id] = obj;
+            else state.transactions[id] = obj;
+          }
+          renderClientTransactions();
+          renderP2PAds();
+          renderP2POrders();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: TABLES.tickets }, (payload) => {
+          if (payload.eventType === 'DELETE' && payload.old?.id) delete state.tickets[payload.old.id];
+          else if (payload.new?.id && payload.new?.data) state.tickets[payload.new.id] = { id: payload.new.id, ...payload.new.data };
+          renderClientTickets();
+        })
+        .subscribe();
+    }
+
+    async function initBackendDatabase() {
+      if (!window.supabase) return;
+      try {
+        sbClient = window.supabase.createClient(_BACKEND_CFG.u, _BACKEND_CFG.k, { realtime: { params: { eventsPerSecond: 10 } } });
+        supabaseReady = true;
+        await loadAllTables();
+        subscribeBackendRealtime();
+      } catch (err) {
+        console.error('Backend init error:', err);
+      }
+    }
+
+    // -------------------- LIVE PREVIEW & EXECUTION: USER-TO-USER ONLY 10% SENDER BONUS --------------------
+    window.updateU2USenderBonusPreview = function() {
+      const amt = Math.max(0, parseFloat(document.getElementById('u2u-amount')?.value) || 0);
+      const bonus = Number((amt * USER_TO_USER_BONUS_RATE).toFixed(2));
+      const netDeduct = Number((amt - bonus).toFixed(2));
+
+      const recEl = document.getElementById('u2u-prev-recipient');
+      const bonEl = document.getElementById('u2u-prev-bonus');
+      const netEl = document.getElementById('u2u-prev-net');
+      if (recEl) recEl.textContent = `$${amt.toFixed(2)} USDT`;
+      if (bonEl) bonEl.textContent = `+$${bonus.toFixed(2)} USDT (₹${(bonus * USD_TO_INR).toLocaleString('en-IN', { maximumFractionDigits: 2 })})`;
+      if (netEl) netEl.textContent = `$${netDeduct.toFixed(2)} USDT`;
+    };
+
+    window.submitUserToUserTransfer = async function(e) {
+      e.preventDefault();
+      const sender = currentUser();
+      if (!sender) return;
+
+      const recipientInput = document.getElementById('u2u-recipient').value.trim();
+      const amount = parseFloat(document.getElementById('u2u-amount').value);
+      const note = document.getElementById('u2u-note').value.trim() || 'User-to-User Transfer';
+
+      if (!amount || amount < 1) {
+        showSystemAlert('Minimum User-to-User transfer amount is $1.00 USDT.', 'warning');
+        return;
+      }
+      if (amount > Number(sender.realBalance || 0)) {
+        showSystemAlert('Insufficient Real Balance for User-to-User transfer.', 'danger');
+        return;
+      }
+
+      const recipient = findUserByIdentifierOrEmail(recipientInput);
+      if (!recipient) {
+        showSystemAlert('Recipient user not found! Check their registered Email ID or User ID.', 'danger');
+        return;
+      }
+      if (recipient.id === sender.id) {
+        showSystemAlert('You cannot transfer balance to your own account.', 'warning');
+        return;
+      }
+
+      // 10% Bonus ONLY for User-to-User Sender (Not P2P, Withdrawable Anytime)
+      const senderBonus = Number((amount * USER_TO_USER_BONUS_RATE).toFixed(2));
+
+      sender.realBalance = Number((Number(sender.realBalance || 0) - amount + senderBonus).toFixed(2));
+      sender.totalSenderBonusEarned = Number((Number(sender.totalSenderBonusEarned || 0) + senderBonus).toFixed(2));
+
+      // Recipient receives ONLY the transferred principal `amount` (No bonus)
+      recipient.realBalance = Number((Number(recipient.realBalance || 0) + amount).toFixed(2));
+
+      const txId = `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const txObj = {
+        id: txId,
+        type: 'user_transfer',
+        userId: sender.id,
+        userName: sender.name,
+        userIdentifier: sender.identifier,
+        toUserId: recipient.id,
+        toUserName: recipient.name,
+        toUserIdentifier: recipient.identifier,
+        method: 'User-to-User Only (+10% Sender Bonus)',
+        amount,
+        senderBonus,
+        reference: `To: ${recipient.name} (${recipient.identifier}) • U2U Sender Bonus: +$${senderBonus.toFixed(2)} • ${note}`,
+        status: 'completed',
+        createdAt: Date.now()
+      };
+
+      state.transactions[txId] = txObj;
+      await sbUpsert(TABLES.users, sender.id, sender);
+      await sbUpsert(TABLES.users, recipient.id, recipient);
+      await sbUpsert(TABLES.transactions, txId, txObj);
+
+      e.target.reset();
+      updateU2USenderBonusPreview();
+      onUsersUpdated();
+      renderClientTransactions();
+      showSystemAlert(`🎁 Sent $${amount.toFixed(2)} USDT to ${recipient.name}! You earned +$${senderBonus.toFixed(2)} USDT (10% User-to-User Sender Bonus — Withdrawable Anytime)!`, 'success');
+    };
+
+    // -------------------- P2P BUY / SELL INR ORDERS & PROOF UPLOAD (NO BONUS ON P2P) --------------------
+    window.switchP2PSubTab = function(tab) {
+      ['market', 'post', 'orders'].forEach(t => {
+        document.getElementById(`p2p-view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`p2p-tab-${t}`);
+        if (btn) {
+          btn.className = t === tab
+            ? 'btn-3d-shine px-3.5 py-1.5 rounded-xl bg-upGreen text-slate-950'
+            : 'px-3.5 py-1.5 rounded-xl text-emerald-300';
+        }
+      });
+      updateP2PSuspendedBanner();
+      updateP2PKycGateUI();
+      updateP2PUtrStrikeBanner();
+      if (tab === 'market') renderP2PAds();
+      if (tab === 'orders') renderP2POrders();
+    };
+
+    window.setP2PMarketSide = function(side) {
+      session.p2pMarketSide = side;
+      document.getElementById('p2p-side-buy').className = side === 'BUY'
+        ? 'btn-3d-shine px-4 py-1.5 rounded-xl bg-upGreen text-slate-950'
+        : 'px-4 py-1.5 rounded-xl text-emerald-300';
+      document.getElementById('p2p-side-sell').className = side === 'SELL'
+        ? 'btn-3d-red px-4 py-1.5 rounded-xl font-black'
+        : 'px-4 py-1.5 rounded-xl text-red-400';
+      renderP2PAds();
+    };
+
+    window.createP2PAd = async function(e) {
+      e.preventDefault();
+      const u = currentUser();
+      if (!u || state.settings.p2pEnabled === false) return;
+
+      if (u.p2pSuspended) {
+        showSystemAlert('⛔ Your P2P access is suspended.', 'danger');
+        return;
+      }
+
+      if (!isUserP2PKycVerified(u)) {
+        showSystemAlert('🛡️ Mandatory: Verify Aadhaar + PAN KYC before posting P2P ads.', 'danger');
+        switchClientView('kyc');
+        return;
+      }
+
+      const adType = document.getElementById('p2p-post-type').value;
+      const amount = parseFloat(document.getElementById('p2p-post-amount').value);
+      const rate = parseFloat(document.getElementById('p2p-post-rate').value) || 84.0;
+      const method = document.getElementById('p2p-post-method').value;
+      const paymentInfo = document.getElementById('p2p-post-payment-info').value.trim();
+
+      if (adType === 'SELL' && amount > Number(u.realBalance || 0)) {
+        showSystemAlert('Insufficient Real Balance to hold in P2P Escrow.', 'warning');
+        return;
+      }
+
+      if (adType === 'SELL') {
+        u.realBalance = Number((Number(u.realBalance) - amount).toFixed(2));
+        u.heldP2pBalance = Number((Number(u.heldP2pBalance || 0) + amount).toFixed(2));
+        await sbUpsert(TABLES.users, u.id, u);
+        onUsersUpdated();
+      }
+
+      const adId = `p2pad_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+      const adObj = {
+        id: adId,
+        orderNumber: generateP2POrderNumber(),
+        userId: u.id,
+        userName: u.name,
+        userIdentifier: u.identifier,
+        adType,
+        amount,
+        remaining: amount,
+        rate,
+        method,
+        paymentInfo,
+        status: 'active',
+        createdAt: Date.now()
+      };
+
+      state.p2pAds[adId] = adObj;
+      await sbUpsert(TABLES.transactions, adId, adObj);
+      e.target.reset();
+      showSystemAlert(adType === 'SELL' ? `🔒 $${amount.toFixed(2)} USDT moved to Hold & Ad published!` : 'P2P Buy Offer published!', 'success');
+      switchP2PSubTab('market');
+    };
+
+    window.renderP2PAds = function() {
+      const box = document.getElementById('p2p-ads-list');
+      if (!box) return;
+
+      if (state.settings.p2pEnabled === false) {
+        box.innerHTML = `<div class="col-span-3 p-6 rounded-3xl bg-cardBg border border-red-500/40 text-center text-xs text-red-400 font-bold">P2P INR Market is currently paused by Admin.</div>`;
+        return;
+      }
+
+      const targetAdType = session.p2pMarketSide === 'BUY' ? 'SELL' : 'BUY';
+      const u = currentUser();
+      const kycVerified = isUserP2PKycVerified(u);
+
+      const ads = Object.values(state.p2pAds).filter(a => {
+        if (a.status !== 'active' || Number(a.remaining) <= 0) return false;
+        if (a.adType !== targetAdType) return false;
+        return true;
+      }).sort((a, b) => b.createdAt - a.createdAt);
+
+      if (!ads.length) {
+        box.innerHTML = `<div class="col-span-3 p-6 rounded-3xl bg-cardBg border border-lineBorder text-center text-xs text-textMuted">No ${session.p2pMarketSide} INR offers available right now. Click "+ Post Ad" to create one!</div>`;
+        return;
+      }
+
+      box.innerHTML = ads.map(a => {
+        const isMyAd = a.userId === session.userId;
+        const inrTotal = (Number(a.remaining) * Number(a.rate)).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        const roleBadge = a.adType === 'SELL'
+          ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-upGreen font-black text-[10px]">SELLER</span>`
+          : `<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-black text-[10px]">BUYER</span>`;
+
+        return `
+          <div class="bg-cardBg border border-lineBorder hover:border-sky-500/50 transition rounded-3xl p-4 space-y-3 shadow">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                ${roleBadge}
+                <span class="font-black text-sm text-textMain">${a.userName}</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-elevatedBg text-textMuted">${a.orderNumber || 'P2P-AD'}</span>
+              </div>
+              <span class="font-mono font-black text-base text-yellow-400">₹${Number(a.rate).toFixed(2)}</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs bg-elevatedBg p-2.5 rounded-2xl border border-lineBorder">
+              <div>
+                <div class="text-[10px] text-textMuted">Available Escrow</div>
+                <div class="font-mono font-extrabold text-textMain">$${Number(a.remaining).toFixed(2)} <span class="text-textMuted font-normal">(₹${inrTotal})</span></div>
+              </div>
+              <div>
+                <div class="text-[10px] text-textMuted">Payment Rail</div>
+                <div class="font-bold text-upGreen truncate">${a.method}</div>
+              </div>
+            </div>
+
+            ${isMyAd ? `
+              <button onclick="cancelMyP2PAd('${a.id}')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-red-600 text-white font-extrabold text-xs">
+                Cancel My Ad & Unlock Hold
+              </button>
+            ` : u?.p2pSuspended ? `
+              <div class="w-full py-2 rounded-xl bg-red-950/60 border border-red-500/40 text-red-300 text-center font-extrabold text-xs">
+                ⛔ P2P Suspended
+              </div>
+            ` : !kycVerified ? `
+              <button onclick="switchClientView('kyc')" class="w-full py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 font-extrabold text-xs">
+                🛡️ Verify Aadhaar + PAN KYC
+              </button>
+            ` : `
+              <div class="flex gap-2">
+                <input id="p2p-buy-amt-${a.id}" type="number" min="1" max="${a.remaining}" value="${a.remaining}"
+                  class="w-24 px-2.5 py-2 rounded-xl bg-elevatedBg border border-lineBorder font-mono text-xs font-bold text-textMain" />
+                <button onclick="initiateP2POrder('${a.id}')"
+                  class="flex-1 py-2 rounded-xl font-black text-xs ${session.p2pMarketSide === 'BUY' ? 'btn-3d-shine bg-upGreen text-slate-950' : 'btn-3d-red'}">
+                  ${session.p2pMarketSide === 'BUY' ? 'Buy USDT (Pay INR)' : 'Sell USDT (Hold)'}
+                </button>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.cancelMyP2PAd = async function(adId) {
+      const ad = state.p2pAds[adId];
+      const u = currentUser();
+      if (!ad || !u || ad.userId !== u.id || ad.status !== 'active') return;
+
+      if (ad.adType === 'SELL' && Number(ad.remaining) > 0) {
+        const unlockAmt = Number(ad.remaining);
+        u.heldP2pBalance = Math.max(0, Number((Number(u.heldP2pBalance || 0) - unlockAmt).toFixed(2)));
+        u.realBalance = Number((Number(u.realBalance || 0) + unlockAmt).toFixed(2));
+        await sbUpsert(TABLES.users, u.id, u);
+        onUsersUpdated();
+      }
+      ad.status = 'cancelled';
+      ad.remaining = 0;
+      await sbUpsert(TABLES.transactions, adId, ad);
+      renderP2PAds();
+    };
+
+    window.initiateP2POrder = async function(adId) {
+      const u = currentUser();
+      const ad = state.p2pAds[adId];
+      if (!u || !ad || ad.status !== 'active') return;
+
+      if (u.p2pSuspended) {
+        showSystemAlert('⛔ Your P2P access is suspended.', 'danger');
+        return;
+      }
+
+      if (!isUserP2PKycVerified(u)) {
+        showSystemAlert('🛡️ Complete & verify both Aadhaar and PAN KYC to use P2P.', 'danger');
+        switchClientView('kyc');
+        return;
+      }
+
+      const amt = parseFloat(document.getElementById(`p2p-buy-amt-${adId}`).value);
+      if (!amt || amt <= 0 || amt > Number(ad.remaining)) return;
+
+      let buyerId, buyerName, sellerId, sellerName, paymentDetails;
+
+      if (ad.adType === 'SELL') {
+        sellerId = ad.userId;
+        sellerName = ad.userName;
+        buyerId = u.id;
+        buyerName = u.name;
+        paymentDetails = ad.paymentInfo;
+      } else {
+        if (amt > Number(u.realBalance || 0)) {
+          showSystemAlert('Insufficient Real Balance to lock in P2P Hold.', 'warning');
+          return;
+        }
+        u.realBalance = Number((Number(u.realBalance) - amt).toFixed(2));
+        u.heldP2pBalance = Number((Number(u.heldP2pBalance || 0) + amt).toFixed(2));
+        await sbUpsert(TABLES.users, u.id, u);
+        onUsersUpdated();
+
+        sellerId = u.id;
+        sellerName = u.name;
+        buyerId = ad.userId;
+        buyerName = ad.userName;
+        paymentDetails = ad.paymentInfo;
+      }
+
+      ad.remaining = Number((Number(ad.remaining) - amt).toFixed(2));
+      if (ad.remaining <= 0) ad.status = 'completed';
+      await sbUpsert(TABLES.transactions, adId, ad);
+
+      const ordId = `p2pord_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+      const orderNumber = generateP2POrderNumber();
+      const ordObj = {
+        id: ordId,
+        orderNumber,
+        adId,
+        buyerId,
+        buyerName,
+        sellerId,
+        sellerName,
+        amountUsd: amt,
+        rate: ad.rate,
+        amountInr: amt * Number(ad.rate),
+        method: ad.method || 'INR UPI / Bank Transfer',
+        paymentDetails,
+        paymentRef: '',
+        proofImage: '',
+        status: 'unpaid',
+        heldInEscrow: true,
+        createdAt: Date.now()
+      };
+
+      state.p2pOrders[ordId] = ordObj;
+      await sbUpsert(TABLES.transactions, ordId, ordObj);
+      showSystemAlert(`✅ P2P Order (${orderNumber}) placed at ${formatOrderTime(ordObj.createdAt)}!`, 'success');
+      switchP2PSubTab('orders');
+    };
+
+    window.markP2POrderPaid = async function(ordId) {
+      const ord = state.p2pOrders[ordId];
+      const u = currentUser();
+      if (!ord || !u || ord.buyerId !== session.userId || ord.status !== 'unpaid') return;
+
+      if (u.p2pSuspended) {
+        showSystemAlert('⛔ Your P2P access is suspended.', 'danger');
+        return;
+      }
+
+      const cd = isUserInP2PUtrCooldown(u);
+      if (cd.active) {
+        showSystemAlert(`⏳ Please wait ${formatCountdown(cd.remainingMs)} before uploading UTR again.`, 'danger');
+        updateP2PUtrStrikeBanner();
+        return;
+      }
+
+      const ref = document.getElementById(`p2p-utr-${ordId}`)?.value.trim() || '';
+      const check = evaluateP2PFakeUtr(ref);
+      if (check.isFake) {
+        await handleP2PFakeUtrStrike(u, check.reason);
+        return;
+      }
+
+      const fileInput = document.getElementById(`p2p-img-${ordId}`);
+      const proofImage = fileInput?.files?.[0]
+        ? await compressImageFileToDataUrl(fileInput.files[0], 680, 0.72)
+        : '';
+
+      ord.paymentRef = ref;
+      ord.proofImage = proofImage;
+      ord.paidAt = Date.now();
+      ord.status = 'paid_waiting_release';
+      await sbUpsert(TABLES.transactions, ordId, ordObj);
+      renderP2POrders();
+      showSystemAlert('UTR & payment screenshot submitted! Waiting for Seller & Admin approval.', 'success');
+    };
+
+    window.releaseP2PFunds = async function(ordId) {
+      const ord = state.p2pOrders[ordId];
+      if (!ord || ord.sellerId !== session.userId) return;
+      if (ord.status !== 'unpaid' && ord.status !== 'paid_waiting_release') return;
+
+      const seller = state.users[ord.sellerId];
+      if (seller) {
+        seller.heldP2pBalance = Math.max(0, Number((Number(seller.heldP2pBalance || 0) - Number(ord.amountUsd)).toFixed(2)));
+        await sbUpsert(TABLES.users, seller.id, seller);
+      }
+
+      ord.status = 'seller_released_wait_finance';
+      ord.sellerReleasedAt = Date.now();
+      await sbUpsert(TABLES.transactions, ordId, ord);
+
+      onUsersUpdated();
+      renderP2POrders();
+      showSystemAlert('Seller released funds! Sent to Admin Panel for final approval.', 'success');
+    };
+
+    window.cancelP2POrder = async function(ordId) {
+      const ord = state.p2pOrders[ordId];
+      if (!ord || ord.status !== 'unpaid' || ord.buyerId !== session.userId) return;
+
+      const seller = state.users[ord.sellerId];
+      if (seller) {
+        seller.heldP2pBalance = Math.max(0, Number((Number(seller.heldP2pBalance || 0) - Number(ord.amountUsd)).toFixed(2)));
+        seller.realBalance = Number((Number(seller.realBalance || 0) + Number(ord.amountUsd)).toFixed(2));
+        await sbUpsert(TABLES.users, seller.id, seller);
+      }
+
+      ord.status = 'cancelled';
+      ord.heldInEscrow = false;
+      await sbUpsert(TABLES.transactions, ordId, ord);
+      onUsersUpdated();
+      renderP2POrders();
+    };
+
+    window.renderP2POrders = function() {
+      const box = document.getElementById('p2p-orders-list');
+      const compactBox = document.getElementById('p2p-compact-history-list');
+      const badge = document.getElementById('p2p-active-order-badge');
+      if (!box) return;
+
+      const u = currentUser();
+      const cd = isUserInP2PUtrCooldown(u);
+
+      const myOrders = Object.values(state.p2pOrders)
+        .filter(o => o.buyerId === session.userId || o.sellerId === session.userId)
+        .sort((a, b) => b.createdAt - a.createdAt);
+
+      const activeOrders = myOrders.filter(o =>
+        o.status === 'unpaid' || o.status === 'paid_waiting_release' || o.status === 'seller_released_wait_finance'
+      );
+      if (badge) badge.textContent = activeOrders.length;
+
+      if (compactBox) {
+        compactBox.innerHTML = myOrders.length ? myOrders.map(o => {
+          const amIBuyer = o.buyerId === session.userId;
+          const orderNum = o.orderNumber || o.id.slice(-6).toUpperCase();
+          const shortStatus = o.status === 'finance_approved_completed' ? 'APPROVED & COMPLETED'
+            : o.status === 'cancelled' ? 'REJECTED / CANCELLED'
+            : o.status === 'seller_released_wait_finance' ? 'WAIT ADMIN APPROVAL'
+            : o.status === 'paid_waiting_release' ? 'PAID • HOLD'
+            : 'HOLD • UNPAID';
+          const statusColor = o.status === 'finance_approved_completed' ? 'text-upGreen'
+            : o.status === 'cancelled' ? 'text-red-400'
+            : 'text-amber-300';
+
+          return `
+            <div class="py-1.5 px-2 flex flex-wrap items-center justify-between gap-2 hover:bg-elevatedBg/60 rounded-lg">
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-bold text-sky-400">${orderNum}</span>
+                <span class="font-bold ${amIBuyer ? 'text-upGreen' : 'text-red-400'}">${amIBuyer ? 'BUY' : 'SELL'}</span>
+                <span class="font-mono text-textMain">$${Number(o.amountUsd).toFixed(2)} (₹${Number(o.amountInr).toLocaleString('en-IN')})</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-[10px] text-textMuted">🕒 ${formatOrderTime(o.createdAt)}</span>
+                <span class="font-extrabold text-[10px] ${statusColor}">${shortStatus}</span>
+              </div>
+            </div>
+          `;
+        }).join('') : `<div class="py-3 text-center text-textMuted">No P2P history yet.</div>`;
+      }
+
+      if (!activeOrders.length) {
+        box.innerHTML = `<div class="col-span-2 p-5 rounded-2xl bg-cardBg border border-lineBorder text-center text-xs text-textMuted">No active P2P orders right now. Completed & past orders are listed in the Compact P2P History below.</div>`;
+        return;
+      }
+
+      box.innerHTML = activeOrders.map(o => {
+        const amIBuyer = o.buyerId === session.userId;
+        const amISeller = o.sellerId === session.userId;
+        const orderNum = o.orderNumber || o.id.slice(-6).toUpperCase();
+
+        const statusLabel = o.status === 'unpaid' ? 'HOLD • AWAITING INR'
+          : o.status === 'paid_waiting_release' ? 'INR PAID • AWAITING RELEASE'
+          : 'SELLER RELEASED • ADMIN APPROVAL SOON';
+
+        return `
+          <div class="bg-cardBg border border-lineBorder rounded-2xl p-4 space-y-2.5 text-xs shadow">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-mono font-black">${orderNum}</span>
+                <span class="px-1.5 py-0.5 rounded font-black uppercase text-[10px] ${amIBuyer ? 'bg-upGreen/20 text-upGreen' : 'bg-red-500/20 text-red-400'}">
+                  ${amIBuyer ? 'BUYER' : 'SELLER (HOLD)'}
+                </span>
+                <span class="font-mono font-black text-sm text-textMain">₹${Number(o.amountInr).toLocaleString('en-IN')} ($${Number(o.amountUsd).toFixed(2)})</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full font-extrabold text-[10px] bg-yellow-500/20 text-yellow-300">${statusLabel}</span>
+            </div>
+
+            <div class="flex items-center justify-between text-[10px] text-textMuted font-mono">
+              <span>🕒 Order Time: <strong class="text-textMain">${formatOrderTime(o.createdAt)}</strong></span>
+              <span>${o.method} @ ₹${Number(o.rate).toFixed(2)}</span>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-elevatedBg border border-lineBorder space-y-1">
+              <div>Buyer: <strong>${o.buyerName}</strong> • Seller: <strong>${o.sellerName}</strong></div>
+              <div class="font-mono text-textMain select-all">INR Details: ${o.paymentDetails}</div>
+              ${o.paymentRef ? `<div class="font-mono text-upGreen">UTR: ${o.paymentRef}</div>` : ''}
+            </div>
+
+            ${amIBuyer && o.status === 'unpaid' ? (
+              cd.active ? `
+                <div class="p-2.5 rounded-xl bg-red-950/50 border border-red-500/40 text-red-300 font-bold text-center">
+                  ⏳ UTR Locked for ${formatCountdown(cd.remainingMs)}
+                </div>
+              ` : `
+                <div class="space-y-2">
+                  <div class="flex flex-wrap gap-2">
+                    <input id="p2p-utr-${o.id}" type="text" placeholder="Enter valid 12+ digit INR UTR"
+                      class="flex-1 px-3 py-1.5 rounded-xl bg-elevatedBg border border-lineBorder font-mono text-textMain" />
+                    <input id="p2p-img-${o.id}" type="file" accept="image/*" title="Upload Payment Screenshot"
+                      class="w-44 text-[10px] text-textMuted bg-elevatedBg border border-lineBorder rounded-xl px-2 py-1" />
+                  </div>
+                  <div class="flex gap-2">
+                    <button onclick="markP2POrderPaid('${o.id}')" class="btn-3d-shine flex-1 py-1.5 rounded-xl bg-upGreen text-slate-950 font-extrabold">
+                      Submit UTR & Screenshot
+                    </button>
+                    <button onclick="cancelP2POrder('${o.id}')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white font-bold">Cancel</button>
+                  </div>
+                </div>
+              `
+            ) : ''}
+
+            ${amISeller && (o.status === 'unpaid' || o.status === 'paid_waiting_release') ? `
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-500/10 border border-amber-500/30 p-2.5 rounded-xl">
+                <span class="text-[11px] text-amber-200 font-semibold">🔒 $${Number(o.amountUsd).toFixed(2)} in Hold</span>
+                <button onclick="releaseP2PFunds('${o.id}')" class="btn-3d-shine px-3.5 py-1.5 rounded-xl bg-upGreen text-slate-950 font-black">
+                  🔓 Release to ${o.buyerName}
+                </button>
+              </div>
+            ` : ''}
+
+            ${amIBuyer && o.status === 'seller_released_wait_finance' ? `
+              <div class="p-2.5 rounded-xl bg-sky-950/60 border border-sky-400/50">
+                <div class="font-black text-upGreen">✅ Seller released funds • Waiting for Admin image review & approval</div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    };
+
+    // -------------------- SYSTEM SETTINGS TO UI --------------------
+    function applySystemSettingsToUI() {
+      const title = state.settings.brandTitle || 'BlueSky369';
+      document.title = `${title} — Real-Time Forex Trading & P2P Escrow Platform`;
+      document.querySelectorAll('.brand-name-text').forEach(el => el.textContent = title);
+
+      const maintScreen = document.getElementById('maintenance-screen');
+      document.getElementById('maintenance-msg-display').textContent = state.settings.maintenanceMsg || '';
+      if (state.settings.maintenanceMode) maintScreen.classList.remove('hidden');
+      else maintScreen.classList.add('hidden');
+
+      renderDepositGatewayBox();
+      renderAssetSelector();
+      renderForexRealtimePanel();
+    }
+
+    // -------------------- CLIENT AUTH + FORGOT PASSWORD (EMAIL OTP) --------------------
+    window.switchClientAuthTab = function(tab) {
+      document.getElementById('form-client-login').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('form-client-register').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('form-client-forgot').classList.toggle('hidden', tab !== 'forgot');
+
+      ['login', 'register'].forEach(t => {
+        const btn = document.getElementById(`tab-client-${t}`);
+        if (!btn) return;
+        btn.className = t === tab
+          ? 'py-2.5 rounded-xl bg-upGreen text-slate-950'
+          : 'py-2.5 rounded-xl bg-emerald-900/40 text-emerald-300 hover:bg-upGreen hover:text-slate-950';
+      });
+    };
+
+    function sanitizeUserKey(identifier) {
+      return identifier.toLowerCase().replace(/[^a-z0-9]/g, '_');
+    }
+
+    function findUserByIdentifierOrEmail(rawInput) {
+      const clean = String(rawInput || '').trim();
+      const key = sanitizeUserKey(clean);
+      return state.users[key] || Object.values(state.users).find(
+        u => String(u.identifier || '').trim().toLowerCase() === clean.toLowerCase()
+          || String(u.email || '').trim().toLowerCase() === clean.toLowerCase()
+          || String(u.id || '').trim().toLowerCase() === clean.toLowerCase()
+      );
+    }
+
+    window.sendForgotPasswordEmailOtp = async function() {
+      const email = document.getElementById('forgot-email')?.value.trim();
+      if (!email) {
+        showSystemAlert('Enter your registered Email ID first.', 'warning');
+        return;
+      }
+      const user = findUserByIdentifierOrEmail(email);
+      if (!user) {
+        showSystemAlert('No account found with this Email ID.', 'danger');
+        return;
+      }
+      const btn = document.getElementById('btn-send-forgot-otp');
+      if (btn) btn.disabled = true;
+      await dispatchEmailOtpToAddress(email, 'Forgot Password Reset');
+      if (btn) setTimeout(() => { btn.disabled = false; }, 10000);
+    };
+
+    window.handleResetForgottenPassword = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('forgot-email').value.trim();
+      const otpCode = document.getElementById('forgot-otp-code').value.trim();
+      const newPass = document.getElementById('forgot-new-pass').value;
+
+      const user = findUserByIdentifierOrEmail(email);
+      if (!user) {
+        showSystemAlert('Account not found for this Email ID.', 'danger');
+        return;
+      }
+
+      const validOtp = await verifyDispatchedEmailOtp(email, otpCode);
+      if (!validOtp) {
+        showSystemAlert('Invalid or expired Email OTP. Click "Send Email OTP" and check your email.', 'danger');
+        return;
+      }
+
+      user.password = newPass;
+      await sbUpsert(TABLES.users, user.id, user);
+      e.target.reset();
+      showSystemAlert('✅ Password reset successfully via Email OTP! Please sign in now.', 'success');
+      switchClientAuthTab('login');
+    };
+
+    window.handleClientRegister = async function(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const identifier = document.getElementById('reg-identifier').value.trim();
+      const referralCode = document.getElementById('reg-referral').value.trim().toUpperCase();
+      const password = document.getElementById('reg-password').value;
+
+      if (isSerialNumberIdentifier(identifier)) {
+        showSystemAlert('Not allowed serial numbers', 'danger');
+        return;
+      }
+
+      const key = sanitizeUserKey(identifier);
+      if (state.users[key] || findUserByIdentifierOrEmail(identifier)) {
+        showSystemAlert('Account already exists with this email.', 'warning');
+        return;
+      }
+
+      const newUser = {
+        id: key,
+        name,
+        identifier,
+        email: identifier.includes('@') ? identifier.toLowerCase() : '',
+        password,
+        referralCode: referralCode || '',
+        demoBalance: 10000,
+        realBalance: 0,
+        totalSenderBonusEarned: 0,
+        heldP2pBalance: 0,
+        fakeUtrStrikes: 0,
+        utrCooldownUntil: 0,
+        p2pSuspended: false,
+        kycStatus: 'unverified',
+        createdAt: Date.now()
+      };
+      state.users[key] = newUser;
+      await sbUpsert(TABLES.users, key, newUser);
+      showSystemAlert('🎉 Welcome to BlueSky369! Instant registration complete.', 'success');
+      loginClientSession(key);
+    };
+
+    window.handleClientLogin = async function(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('login-identifier').value.trim();
+      const password = document.getElementById('login-password').value;
+      const user = findUserByIdentifierOrEmail(identifier);
+      if (!user || user.password !== password) {
+        showSystemAlert('Invalid Email/Phone or Password.', 'danger');
+        return;
+      }
+      loginClientSession(user.id);
+    };
+
+    function loginClientSession(userId) {
+      session.userId = userId;
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('client-app').classList.remove('hidden');
+      onUsersUpdated();
+      updateP2PSuspendedBanner();
+      renderDepositGatewayBox();
+      renderClientTransactions();
+      renderP2PAds();
+      renderP2POrders();
+      renderForexRealtimePanel();
+      renderClientTickets();
+      resizeTradingCanvas();
+    }
+
+    window.logoutSession = function() {
+      session.userId = null;
+      document.getElementById('user-profile-popover').classList.add('hidden');
+      document.getElementById('client-app').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+    };
+
+    function currentUser() { return session.userId ? state.users[session.userId] : null; }
+
+    window.toggleProfilePopover = function() {
+      document.getElementById('user-profile-popover').classList.toggle('hidden');
+      updateProfileUI();
+    };
+
+    function updateProfileUI() {
+      const u = currentUser();
+      if (!u) return;
+      const realUsd = Number(u.realBalance || 0);
+      const heldUsd = Number(u.heldP2pBalance || 0);
+      const bonusUsd = Number(u.totalSenderBonusEarned || 0);
+      const primaryStr = formatMoney(realUsd, session.displayCurrency);
+      const secondaryStr = session.displayCurrency === 'INR' ? `≈ ${formatMoney(realUsd, 'USD')} USDT` : `≈ ${formatMoney(realUsd, 'INR')} INR`;
+      const kycVerified = isUserP2PKycVerified(u);
+
+      const headerKycPill = document.getElementById('client-kyc-pill');
+      if (headerKycPill) {
+        if (kycVerified) {
+          headerKycPill.textContent = 'KYC: AADHAAR + PAN VERIFIED ✓';
+          headerKycPill.className = 'text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-500/15 text-upGreen border border-emerald-500/30 cursor-pointer';
+        } else if (u.kycStatus === 'pending') {
+          headerKycPill.textContent = 'KYC: PENDING ADMIN REVIEW';
+          headerKycPill.className = 'text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 cursor-pointer';
+        } else if (u.kycStatus === 'rejected') {
+          headerKycPill.textContent = 'KYC: REJECTED (RE-UPLOAD)';
+          headerKycPill.className = 'text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-red-500/20 text-red-400 border border-red-500/30 cursor-pointer';
+        } else {
+          headerKycPill.textContent = 'KYC: UNVERIFIED (P2P LOCKED)';
+          headerKycPill.className = 'text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 cursor-pointer';
+        }
+      }
+
+      const kycBanner = document.getElementById('kyc-status-banner');
+      if (kycBanner) {
+        kycBanner.textContent = kycVerified ? 'VERIFIED (AADHAAR + PAN)' : (u.kycStatus || 'UNVERIFIED').toUpperCase();
+        kycBanner.className = kycVerified
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-upGreen/20 text-upGreen'
+          : u.kycStatus === 'rejected'
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-red-500/20 text-red-400'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300';
+      }
+
+      const otpHint = document.getElementById('withdraw-otp-email-hint');
+      if (otpHint) {
+        const regEmail = u.email || (u.identifier?.includes('@') ? u.identifier : '');
+        otpHint.textContent = regEmail
+          ? `Withdraw OTP will be sent to: ${regEmail}`
+          : 'Register/link an Email ID to receive Withdraw OTP.';
+      }
+
+      document.getElementById('popover-card-balance').textContent = primaryStr;
+      document.getElementById('popover-card-subbalance').textContent = secondaryStr;
+      document.getElementById('popover-user-name').textContent = u.name;
+      document.getElementById('popover-user-contact').textContent = u.identifier;
+      document.getElementById('popover-user-id').textContent = u.id.slice(0, 12).toUpperCase();
+      document.getElementById('popover-user-kyc').textContent = kycVerified ? 'KYC VERIFIED ✓' : (u.kycStatus || 'UNVERIFIED').toUpperCase();
+
+      document.getElementById('wallet-card-primary-bal').textContent = primaryStr;
+      document.getElementById('wallet-card-secondary-bal').textContent = `${secondaryStr} (BEP-20 & U2U 10% Bonus)`;
+      document.getElementById('wallet-card-holder').textContent = u.name;
+      const bonusCardEl = document.getElementById('wallet-card-bonus-earned');
+      if (bonusCardEl) bonusCardEl.textContent = `+$${bonusUsd.toFixed(2)} USDT`;
+      document.getElementById('wallet-inr-box').textContent = formatMoney(realUsd, 'INR');
+      document.getElementById('wallet-usd-box').textContent = formatMoney(realUsd, 'USD');
+      document.getElementById('wallet-held-sub').textContent = `P2P Hold: $${heldUsd.toFixed(2)} USDT • U2U Sender Bonus: +$${bonusUsd.toFixed(2)}`;
+
+      const p2pHeldDisplay = document.getElementById('p2p-held-balance-display');
+      if (p2pHeldDisplay) p2pHeldDisplay.textContent = `$${heldUsd.toFixed(2)}`;
+
+      document.getElementById('profile-card-primary').textContent = primaryStr;
+      document.getElementById('profile-card-secondary').textContent = secondaryStr;
+      document.getElementById('profile-page-name').textContent = u.name;
+      document.getElementById('profile-page-contact').textContent = u.identifier;
+      document.getElementById('profile-page-id').textContent = u.id.slice(0, 14).toUpperCase();
+      document.getElementById('profile-page-kyc').textContent = kycVerified ? 'VERIFIED (Aadhaar + PAN) ✓' : (u.kycStatus || 'UNVERIFIED').toUpperCase();
+      const profBonus = document.getElementById('profile-page-bonus');
+      if (profBonus) profBonus.textContent = `+$${bonusUsd.toFixed(2)} USDT (₹${(bonusUsd * USD_TO_INR).toLocaleString('en-IN', { maximumFractionDigits: 2 })}) • Withdrawable Anytime`;
+      document.getElementById('profile-page-real').textContent = `${formatMoney(realUsd, 'INR')} / ${formatMoney(realUsd, 'USD')}`;
+    }
+
+    function onUsersUpdated() {
+      const u = currentUser();
+      if (!u) return;
+      document.getElementById('bal-demo-text').textContent = formatMoney(u.demoBalance || 0, session.displayCurrency, true);
+      document.getElementById('bal-real-text').textContent = formatMoney(u.realBalance || 0, session.displayCurrency, true);
+      const activeBal = session.accountType === 'demo' ? u.demoBalance : u.realBalance;
+      document.getElementById('ticket-avail-bal').textContent = formatMoney(activeBal || 0);
+      updateProfileUI();
+      updateP2PSuspendedBanner();
+      updateP2PKycGateUI();
+      updateP2PUtrStrikeBanner();
+      updateProfitPreview();
+    }
+
+    window.switchClientView = function(view) {
+      document.getElementById('user-profile-popover').classList.add('hidden');
+      ['trade', 'p2p', 'wallet', 'benefits', 'kyc', 'helpdesk', 'profile'].forEach(v => {
+        const el = document.getElementById(`client-view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== view);
+      });
+      document.querySelectorAll('.cnav-btn').forEach(btn => {
+        const active = btn.dataset.cnav === view;
+        btn.className = active
+          ? 'cnav-btn btn-3d-shine px-3 py-2 rounded-xl bg-upGreen text-slate-950 flex items-center gap-1.5'
+          : 'cnav-btn px-3 py-2 rounded-xl text-emerald-300 hover:text-white flex items-center gap-1.5';
+      });
+      if (view === 'p2p') { updateP2PSuspendedBanner(); updateP2PKycGateUI(); updateP2PUtrStrikeBanner(); renderP2PAds(); renderP2POrders(); }
+      if (view === 'profile' || view === 'wallet') updateProfileUI();
+      if (view === 'trade') { renderForexRealtimePanel(); setTimeout(resizeTradingCanvas, 50); }
+    };
+
+    window.setAccountType = function(type) {
+      session.accountType = type;
+      const demoBtn = document.getElementById('btn-acc-demo');
+      const realBtn = document.getElementById('btn-acc-real');
+      const badge = document.getElementById('ticket-account-badge');
+      if (type === 'demo') {
+        demoBtn.className = 'btn-demo-fancy px-3 py-1 rounded-lg text-xs font-extrabold';
+        realBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white';
+        badge.textContent = 'DEMO ACCOUNT';
+      } else {
+        realBtn.className = 'btn-real-fancy px-3 py-1 rounded-lg text-xs font-extrabold';
+        demoBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-800/80 text-slate-300 hover:text-white';
+        badge.textContent = 'REAL ACCOUNT';
+      }
+      onUsersUpdated();
+    };
+
+    window.refillDemoAccount = async function() {
+      const u = currentUser();
+      if (!u) return;
+      u.demoBalance = 10000;
+      await sbUpsert(TABLES.users, u.id, u);
+      onUsersUpdated();
+    };
+
+    // -------------------- BEP-20 DEPOSIT & EMAIL-OTP WITHDRAW --------------------
+    function renderDepositGatewayBox() {
+      const box = document.getElementById('deposit-gateway-box');
+      if (!box) return;
+      const address = state.settings.bep20Address || '0x8F49C72B9A10E44D92817B3C5012A99E4F7D21B0';
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 font-extrabold text-textMain">${BEP20_BADGE}<span>USDT (BEP-20 BSC Only)</span></div>
+          <button type="button" onclick="navigator.clipboard?.writeText('${address}')" class="btn-3d-shine px-2.5 py-1 rounded-lg bg-upGreen text-slate-950 font-bold text-[10px]">Copy</button>
+        </div>
+        <div class="font-mono font-bold text-[11px] text-textMain break-all select-all pt-1">${address}</div>
+      `;
+    }
+
+    function isValidBep20Address(addr) {
+      return /^0x[a-fA-F0-9]{40}$/.test(String(addr || '').trim());
+    }
+
+    window.submitDepositRequest = async function(e) {
+      e.preventDefault();
+      const u = currentUser();
+      if (!u) return;
+
+      const amount = parseFloat(document.getElementById('dep-amount').value);
+      const ref = document.getElementById('dep-ref').value.trim();
+      const fileInput = document.getElementById('dep-proof-file');
+      if (!amount || amount < 10 || !ref) return;
+
+      if (ref.length < 10) {
+        showSystemAlert('Please enter a valid BEP-20 Transaction Hash (0x...).', 'warning');
+        return;
+      }
+
+      const proofImage = fileInput?.files?.[0]
+        ? await compressImageFileToDataUrl(fileInput.files[0], 720, 0.72)
+        : '';
+
+      if (!proofImage) {
+        showSystemAlert('Please upload a payment screenshot image for Admin verification.', 'warning');
+        return;
+      }
+
+      const txId = `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const txObj = {
+        id: txId,
+        type: 'deposit',
+        userId: u.id,
+        userName: u.name,
+        userIdentifier: u.identifier,
+        method: 'USDT BEP-20',
+        amount,
+        reference: ref,
+        proofImage,
+        status: 'pending',
+        createdAt: Date.now()
+      };
+      state.transactions[txId] = txObj;
+      await sbUpsert(TABLES.transactions, txId, txObj);
+      e.target.reset();
+      renderClientTransactions();
+      showSystemAlert('BEP-20 deposit & screenshot submitted for Admin approval.', 'success');
+    };
+
+    window.sendWithdrawEmailOtp = async function() {
+      const u = currentUser();
+      if (!u) return;
+      const userEmail = String(u.email || (u.identifier?.includes('@') ? u.identifier : '')).trim();
+      if (!userEmail || !userEmail.includes('@')) {
+        showSystemAlert('Your account needs a valid Email ID to receive USD Withdraw OTP.', 'danger');
+        return;
+      }
+      const btn = document.getElementById('btn-send-withdraw-otp');
+      if (btn) btn.disabled = true;
+      await dispatchEmailOtpToAddress(userEmail, 'USD Withdraw Verification');
+      if (btn) setTimeout(() => { btn.disabled = false; }, 10000);
+    };
+
+    window.submitWithdrawRequest = async function(e) {
+      e.preventDefault();
+      const u = currentUser();
+      if (!u) return;
+
+      const amount = parseFloat(document.getElementById('with-amount').value);
+      const destination = document.getElementById('with-destination').value.trim();
+      const otpCode = document.getElementById('with-email-otp').value.trim();
+
+      if (!isValidBep20Address(destination)) {
+        showSystemAlert('Please enter a valid USDT BEP-20 (0x...) wallet address.', 'warning');
+        return;
+      }
+      if (!amount || amount < 10 || amount > Number(u.realBalance || 0)) {
+        showSystemAlert('Insufficient Real Balance for withdrawal.', 'warning');
+        return;
+      }
+
+      const userEmail = String(u.email || (u.identifier?.includes('@') ? u.identifier : '')).trim();
+      const isOtpValid = await verifyDispatchedEmailOtp(userEmail, otpCode);
+      if (!isOtpValid) {
+        showSystemAlert('🔐 Invalid or expired Withdraw Email OTP! Click "Send OTP" and enter the code sent to your email.', 'danger');
+        return;
+      }
+
+      u.realBalance = Number(u.realBalance) - amount;
+      const txId = `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const txObj = {
+        id: txId,
+        type: 'withdraw',
+        userId: u.id,
+        userName: u.name,
+        userIdentifier: u.identifier,
+        method: 'USDT BEP-20 (Anytime Withdrawal)',
+        amount,
+        reference: destination,
+        status: 'pending',
+        createdAt: Date.now()
+      };
+      state.transactions[txId] = txObj;
+      await sbUpsert(TABLES.users, u.id, u);
+      await sbUpsert(TABLES.transactions, txId, txObj);
+      e.target.reset();
+      onUsersUpdated();
+      renderClientTransactions();
+      showSystemAlert('✅ Email OTP verified! USD BEP-20 withdrawal request submitted for Admin approval.', 'success');
+    };
+
+    function renderClientTransactions() {
+      const container = document.getElementById('client-tx-history');
+      if (!container || !session.userId) return;
+      const list = Object.values(state.transactions)
+        .filter(t => t.userId === session.userId || t.toUserId === session.userId)
+        .sort((a, b) => b.createdAt - a.createdAt);
+
+      if (!list.length) {
+        container.innerHTML = `<div class="text-textMuted py-4 text-center">No wallet or user transfer transactions recorded yet.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(t => {
+        const isIncomingTransfer = t.type === 'user_transfer' && t.toUserId === session.userId;
+        const isOutgoingTransfer = t.type === 'user_transfer' && t.userId === session.userId;
+        const typeLabel = t.type === 'user_transfer'
+          ? (isIncomingTransfer ? 'RECEIVED USER TRANSFER' : 'SENT USER TRANSFER')
+          : t.type.toUpperCase();
+        const colorCls = (t.type === 'deposit' || isIncomingTransfer) ? 'text-upGreen' : 'text-red-400';
+        const displayAmt = `${formatMoney(t.amount, 'USD')} USDT (${formatMoney(t.amount, 'INR')})`;
+        const bonusTag = isOutgoingTransfer && Number(t.senderBonus || 0) > 0
+          ? `<span class="ml-2 px-2 py-0.5 rounded-full bg-upGreen/20 text-upGreen font-black text-[10px]">🎁 +$${Number(t.senderBonus).toFixed(2)} U2U Sender Bonus</span>`
+          : '';
+        const detailText = isIncomingTransfer
+          ? `From: ${t.userName} (${t.userIdentifier}) • Principal Only`
+          : `Ref/Addr: ${t.reference}`;
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-elevatedBg border border-lineBorder">
+            <div>
+              <span class="font-extrabold uppercase ${colorCls}">${typeLabel}</span>
+              <span class="font-bold text-textMain ml-1.5">${displayAmt}</span>
+              ${bonusTag}
+              <div class="text-[11px] font-mono text-textMuted mt-0.5">${detailText} • 🕒 ${formatOrderTime(t.createdAt)}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full font-extrabold uppercase text-[10px] ${t.status === 'rejected' ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/20 text-upGreen'}">${t.status}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------- MANDATORY AADHAAR + PAN KYC SUBMISSION --------------------
+    window.submitClientKyc = async function(e) {
+      e.preventDefault();
+      const u = currentUser();
+      if (!u) return;
+
+      const fullName = document.getElementById('kyc-fullname').value.trim();
+      const aadhaar = document.getElementById('kyc-aadhaar').value.trim();
+      const pan = document.getElementById('kyc-pan').value.trim().toUpperCase();
+      const aadhaarFile = document.getElementById('kyc-aadhaar-file')?.files?.[0];
+      const panFile = document.getElementById('kyc-pan-file')?.files?.[0];
+
+      if (!/^\d{12}$/.test(aadhaar) || /^(\d)\1{11}$/.test(aadhaar)) {
+        showSystemAlert('Please enter a valid 12-digit Aadhaar Card number.', 'danger');
+        return;
+      }
+      if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(pan)) {
+        showSystemAlert('Please enter a valid 10-character PAN Card number (e.g. ABCDE1234F).', 'danger');
+        return;
+      }
+      if (!aadhaarFile || !panFile) {
+        showSystemAlert('Please upload both Aadhaar Card photo and PAN Card photo.', 'danger');
+        return;
+      }
+
+      const aadhaarImage = await compressImageFileToDataUrl(aadhaarFile, 720, 0.72);
+      const panImage = await compressImageFileToDataUrl(panFile, 720, 0.72);
+
+      u.kycStatus = 'pending';
+      u.kycData = {
+        fullName,
+        aadhaar,
+        pan,
+        aadhaarImage,
+        panImage,
+        submittedAt: Date.now()
+      };
+      await sbUpsert(TABLES.users, u.id, u);
+      onUsersUpdated();
+      showSystemAlert('Aadhaar & PAN images uploaded! P2P will unlock once Admin approves your images.', 'success');
+    };
+
+    window.submitSupportTicket = async function(e) {
+      e.preventDefault();
+      const u = currentUser();
+      if (!u) return;
+      const id = `tkt_${Date.now()}`;
+      const tkt = { id, userId: u.id, userName: u.name, userIdentifier: u.identifier, subject: document.getElementById('ticket-subject').value, message: document.getElementById('ticket-message').value, adminReply: '', status: 'open', createdAt: Date.now() };
+      state.tickets[id] = tkt;
+      await sbUpsert(TABLES.tickets, id, tkt);
+      e.target.reset();
+      renderClientTickets();
+      showSystemAlert('Support ticket sent to Helpdesk Team.', 'success');
+    };
+
+    function renderClientTickets() {
+      const box = document.getElementById('client-tickets-list');
+      if (!box || !session.userId) return;
+      const list = Object.values(state.tickets).filter(t => t.userId === session.userId);
+      box.innerHTML = list.length ? list.map(t => `<div class="p-3 rounded-2xl bg-elevatedBg border border-lineBorder"><strong>${t.subject}</strong><p class="text-textMuted">${t.message}</p>${t.adminReply ? `<p class="text-upGreen mt-1">Helpdesk Team: ${t.adminReply}</p>` : ''}</div>`).join('') : `<div class="text-textMuted text-center py-3">No support tickets yet.</div>`;
+    }
+
+    // -------------------- FOREX REAL-TIME TRADING SECTION ENGINE --------------------
+    function renderForexRealtimePanel() {
+      const grid = document.getElementById('forex-realtime-grid');
+      const posList = document.getElementById('forex-positions-list');
+      const countEl = document.getElementById('fx-open-count');
+      if (!grid) return;
+
+      const fxAssets = ['EUR/USD', 'GBP/USD', 'USD/JPY', 'GOLD/USD']
+        .map(sym => state.settings.assets[sym])
+        .filter(Boolean);
+
+      grid.innerHTML = fxAssets.map(a => {
+        const spread = a.decimals >= 5 ? 0.00012 : (a.decimals === 3 ? 0.015 : 0.35);
+        const bid = Number(a.price);
+        const ask = bid + spread;
+        return `
+          <div class="bg-elevatedBg border border-lineBorder hover:border-sky-500/50 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-xs text-textMain">⚡ ${a.name}</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-bold">SPOT LIVE</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 font-mono text-xs bg-cardBg p-2 rounded-xl border border-lineBorder">
+              <div>
+                <div class="text-[9px] text-textMuted">SELL / BID</div>
+                <div class="font-black text-red-400">${bid.toFixed(a.decimals)}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[9px] text-textMuted">BUY / ASK</div>
+                <div class="font-black text-upGreen">${ask.toFixed(a.decimals)}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="fx-lot-${a.name.replace('/', '_')}" type="number" min="10" step="10" value="50"
+                class="w-20 px-2 py-1.5 rounded-xl bg-cardBg border border-lineBorder font-mono text-xs font-bold text-textMain" />
+              <button onclick="openForexRealtimePosition('${a.name}', 'BUY')" class="flex-1 py-1.5 rounded-xl bg-upGreen text-slate-950 font-black text-[11px]">BUY</button>
+              <button onclick="openForexRealtimePosition('${a.name}', 'SELL')" class="flex-1 py-1.5 rounded-xl btn-3d-red font-black text-[11px]">SELL</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (!posList) return;
+      const openFx = session.forexPositions.filter(p => p.status === 'open');
+      if (countEl) countEl.textContent = openFx.length;
+
+      if (!session.forexPositions.length) {
+        posList.innerHTML = `<div class="col-span-3 text-center text-textMuted py-3">Click BUY or SELL on any Forex pair above to open a real-time position.</div>`;
+        return;
+      }
+
+      posList.innerHTML = session.forexPositions.slice(0, 6).map(p => {
+        const asset = state.settings.assets[p.symbol];
+        const curPrice = asset ? Number(asset.price) : p.entryPrice;
+        const diffRatio = p.side === 'BUY'
+          ? (curPrice - p.entryPrice) / p.entryPrice
+          : (p.entryPrice - curPrice) / p.entryPrice;
+        const livePnl = p.status === 'open'
+          ? Number((p.margin * diffRatio * 50).toFixed(2))
+          : Number(p.realizedPnl || 0);
+        const pnlColor = livePnl >= 0 ? 'text-upGreen' : 'text-red-400';
+
+        return `
+          <div class="p-3 rounded-xl bg-cardBg border border-lineBorder flex items-center justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-textMain">
+                <span class="${p.side === 'BUY' ? 'text-upGreen' : 'text-red-400'}">${p.side}</span> ${p.symbol} ($${p.margin})
+              </div>
+              <div class="font-mono text-[10px] text-textMuted">Entry: ${p.entryPrice.toFixed(asset?.decimals || 4)} → Now: ${curPrice.toFixed(asset?.decimals || 4)}</div>
+            </div>
+            <div class="text-right">
+              <div class="font-mono font-black ${pnlColor}">${livePnl >= 0 ? '+' : ''}$${livePnl.toFixed(2)}</div>
+              ${p.status === 'open'
+                ? `<button onclick="closeForexRealtimePosition('${p.id}')" class="mt-1 px-2.5 py-0.5 rounded bg-sky-500 text-slate-950 font-black text-[10px]">Close</button>`
+                : `<span class="text-[10px] text-textMuted uppercase">Closed</span>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openForexRealtimePosition = async function(symbol, side) {
+      const u = currentUser();
+      const asset = state.settings.assets[symbol];
+      if (!u || !asset) return;
+
+      const inputId = `fx-lot-${symbol.replace('/', '_')}`;
+      const margin = parseFloat(document.getElementById(inputId)?.value) || 50;
+      const balKey = session.accountType === 'demo' ? 'demoBalance' : 'realBalance';
+      if (margin <= 0 || margin > Number(u[balKey] || 0)) {
+        showSystemAlert('Insufficient balance for Forex position.', 'warning');
+        return;
+      }
+
+      u[balKey] = Number((Number(u[balKey]) - margin).toFixed(2));
+      await sbUpsert(TABLES.users, u.id, u);
+      onUsersUpdated();
+
+      session.forexPositions.unshift({
+        id: `fx_${Date.now()}`,
+        symbol,
+        side,
+        margin,
+        entryPrice: Number(asset.price),
+        accountType: session.accountType,
+        status: 'open',
+        openedAt: Date.now()
+      });
+      renderForexRealtimePanel();
+      showSystemAlert(`Opened ${side} ${symbol} ($${margin}) Real-Time Forex position!`, 'success');
+    };
+
+    window.closeForexRealtimePosition = async function(posId) {
+      const pos = session.forexPositions.find(p => p.id === posId && p.status === 'open');
+      const u = currentUser();
+      if (!pos || !u) return;
+
+      const asset = state.settings.assets[pos.symbol];
+      const curPrice = asset ? Number(asset.price) : pos.entryPrice;
+      const diffRatio = pos.side === 'BUY'
+        ? (curPrice - pos.entryPrice) / pos.entryPrice
+        : (pos.entryPrice - curPrice) / pos.entryPrice;
+      const realizedPnl = Number((pos.margin * diffRatio * 50).toFixed(2));
+      const payout = Math.max(0, Number((pos.margin + realizedPnl).toFixed(2)));
+
+      pos.status = 'closed';
+      pos.realizedPnl = realizedPnl;
+      const balKey = pos.accountType === 'demo' ? 'demoBalance' : 'realBalance';
+      u[balKey] = Number((Number(u[balKey] || 0) + payout).toFixed(2));
+      await sbUpsert(TABLES.users, u.id, u);
+      onUsersUpdated();
+      renderForexRealtimePanel();
+      showSystemAlert(`Closed ${pos.symbol}: ${realizedPnl >= 0 ? `+$${realizedPnl.toFixed(2)} Profit` : `-$${Math.abs(realizedPnl).toFixed(2)} Loss`}`, realizedPnl >= 0 ? 'success' : 'warning');
+    };
+
+    // -------------------- TRADING CHART, BUY/SELL LINES & DURATION --------------------
+    const priceHistory = {};
+    function initPriceHistoryForAssets() {
+      Object.keys(state.settings.assets).forEach(sym => {
+        if (priceHistory[sym]) return;
+        let p = state.settings.assets[sym].price;
+        priceHistory[sym] = Array.from({ length: 65 }, (_, i) => {
+          const open = p;
+          const close = open * (1 + (Math.random() - 0.49) * 0.002);
+          p = close;
+          return { price: close, open, close, high: Math.max(open, close) * 1.001, low: Math.min(open, close) * 0.999, time: Date.now() - (65 - i) * 3000 };
+        });
+      });
+    }
+    initPriceHistoryForAssets();
+
+    window.filterMarketCategory = function(cat) {
+      session.marketCategory = cat;
+      document.querySelectorAll('.mcat-btn').forEach(b => {
+        const active = b.dataset.mcat === cat;
+        b.className = active
+          ? 'mcat-btn btn-3d-shine py-1.5 rounded-lg bg-upGreen text-slate-950'
+          : 'mcat-btn py-1.5 rounded-lg text-emerald-300';
+      });
+      renderAssetSelector();
+    };
+
+    function renderAssetSelector() {
+      const bar = document.getElementById('asset-selector-bar');
+      if (!bar) return;
+      const assets = Object.values(state.settings.assets).filter(a => a.active && (session.marketCategory === 'ALL' || a.category === session.marketCategory));
+      bar.innerHTML = assets.map(a => {
+        const active = a.name === session.selectedAsset;
+        const flag = a.category === 'INDIAN' ? '🇮🇳' : '⚡';
+        return `
+          <button onclick="selectTradingAsset('${a.name}')"
+            class="w-full p-3 rounded-2xl border text-left flex items-center justify-between transition ${active ? 'bg-upGreen/15 border-upGreen shadow' : 'bg-elevatedBg border-lineBorder hover:border-slate-500'}">
+            <div>
+              <div class="font-extrabold text-xs text-textMain">${flag} ${a.name}</div>
+              <div class="font-mono text-[11px] text-yellow-400 font-bold mt-0.5">${Number(a.price).toFixed(a.decimals)}</div>
+            </div>
+            <span class="px-2 py-1 rounded-lg text-xs font-mono font-black ${active ? 'bg-upGreen text-slate-950' : 'bg-emerald-500/15 text-upGreen'}">+${a.payout}%</span>
+          </button>
+        `;
+      }).join('');
+      updateProfitPreview();
+    }
+
+    window.selectTradingAsset = function(sym) { session.selectedAsset = sym; renderAssetSelector(); drawChart(); };
+    window.setChartType = function(t) { session.chartType = t; drawChart(); };
+    window.toggleIndicator = function() { session.showSma = !session.showSma; drawChart(); };
+    window.adjustTradeAmount = function(d) { const inp = document.getElementById('trade-amount-input'); inp.value = Math.max(1, (parseFloat(inp.value) || 0) + d); updateProfitPreview(); };
+    window.setTradeAmount = function(v) { document.getElementById('trade-amount-input').value = v; updateProfitPreview(); };
+
+    function syncDurationButtonsUI() {
+      const lbl = document.getElementById('selected-duration-label');
+      if (lbl) lbl.textContent = formatDuration(session.tradeDuration);
+      document.querySelectorAll('.dur-btn').forEach(btn => {
+        const dur = Number(btn.dataset.dur);
+        btn.className = dur === session.tradeDuration
+          ? 'dur-btn btn-3d-shine py-2 rounded-xl bg-upGreen text-slate-950 text-xs font-mono font-extrabold'
+          : 'dur-btn py-2 rounded-xl bg-emerald-950/60 text-emerald-300 border border-emerald-500/20 text-xs font-mono font-bold';
+      });
+    }
+
+    window.setTradeDuration = function(seconds) {
+      session.tradeDuration = Math.max(MIN_TRADE_SECONDS, Math.min(MAX_TRADE_SECONDS, Number(seconds) || 60));
+      const customInp = document.getElementById('custom-minutes-input');
+      if (customInp) customInp.value = Math.round(session.tradeDuration / 60);
+      syncDurationButtonsUI();
+    };
+
+    window.applyCustomMinutes = function(minsVal) {
+      const mins = parseFloat(minsVal);
+      if (isNaN(mins)) return;
+      const clampedMins = Math.max(1, Math.min(1440, mins));
+      session.tradeDuration = Math.round(clampedMins * 60);
+      syncDurationButtonsUI();
+    };
+
+    window.updateProfitPreview = function() {
+      const asset = state.settings.assets[session.selectedAsset];
+      const amt = parseFloat(document.getElementById('trade-amount-input')?.value) || 0;
+      const payout = asset ? asset.payout : 90;
+      const totalUsd = amt + (amt * payout / 100);
+      document.getElementById('profit-pct-label').textContent = `${payout}%`;
+      document.getElementById('projected-payout-val').textContent = formatMoney(totalUsd, session.displayCurrency);
+      document.getElementById('projected-payout-sub').textContent = `${formatMoney(totalUsd, 'USD')} USDT`;
+      if (asset) {
+        document.getElementById('chart-asset-title').textContent = `${asset.category === 'INDIAN' ? '🇮🇳' : '⚡'} ${asset.name}`;
+        document.getElementById('chart-payout-badge').textContent = `+${asset.payout}%`;
+      }
+    };
+
+    window.executeTrade = async function(direction) {
+      const u = currentUser();
+      if (!u) return;
+      const amount = parseFloat(document.getElementById('trade-amount-input').value);
+      const balKey = session.accountType === 'demo' ? 'demoBalance' : 'realBalance';
+      if (!amount || amount > Number(u[balKey] || 0)) return;
+
+      const durationSec = Math.max(MIN_TRADE_SECONDS, Math.min(MAX_TRADE_SECONDS, Number(session.tradeDuration) || 60));
+      u[balKey] = Number(u[balKey]) - amount;
+      await sbUpsert(TABLES.users, u.id, u);
+      onUsersUpdated();
+      const hist = priceHistory[session.selectedAsset];
+      const entryPrice = hist[hist.length - 1].close;
+      session.activeTrades.push({
+        id: `tr_${Date.now()}`,
+        asset: session.selectedAsset,
+        direction,
+        amount,
+        payout: state.settings.assets[session.selectedAsset].payout,
+        entryPrice,
+        accountType: session.accountType,
+        durationLabel: formatDuration(durationSec),
+        expiresAt: Date.now() + durationSec * 1000
+      });
+      renderClientTrades();
+      drawChart();
+    };
+
+    function renderClientTrades() {
+      const box = document.getElementById('client-trades-list');
+      document.getElementById('active-trades-count').textContent = session.activeTrades.length;
+      const linesCountEl = document.getElementById('signal-lines-count');
+      if (linesCountEl) linesCountEl.textContent = session.activeTrades.filter(t => t.asset === session.selectedAsset).length;
+      if (!box) return;
+      const combined = [...session.activeTrades.map(t => ({ ...t, status: 'open' })), ...session.tradeHistory.slice(0, 6)];
+      if (!combined.length) {
+        box.innerHTML = `<div class="text-textMuted text-center py-3">Click BUY / UP (BUY line) or SELL / DOWN (SELL line).</div>`;
+        return;
+      }
+      box.innerHTML = combined.map(t => {
+        if (t.status === 'open') {
+          const leftMs = Math.max(0, t.expiresAt - Date.now());
+          const lineTag = t.direction === 'UP'
+            ? `<span class="text-upGreen font-black">BUY LINE</span>`
+            : `<span class="text-red-400 font-black">SELL LINE</span>`;
+          return `<div class="flex items-center justify-between p-2.5 rounded-xl bg-elevatedBg border border-lineBorder"><span>${lineTag} ${t.asset} <span class="text-textMuted">(${t.durationLabel})</span></span><span class="font-mono text-yellow-400 font-bold">${formatCountdown(leftMs)}</span></div>`;
+        }
+        return `<div class="flex items-center justify-between p-2.5 rounded-xl bg-elevatedBg border border-lineBorder"><span>${t.won ? 'WON' : 'LOST'} ${t.asset}</span><span class="font-mono font-bold ${t.won ? 'text-upGreen' : 'text-red-400'}">${t.won ? `+${formatMoney(t.returnAmt)}` : `-${formatMoney(t.amount)}`}</span></div>`;
+      }).join('');
+    }
+
+    function resizeTradingCanvas() {
+      const wrap = document.getElementById('chart-wrapper');
+      const canvas = document.getElementById('trading-canvas');
+      if (!wrap || !canvas) return;
+      canvas.width = wrap.clientWidth; canvas.height = wrap.clientHeight;
+      drawChart();
+    }
+    window.addEventListener('resize', resizeTradingCanvas);
+
+    function drawChart() {
+      const canvas = document.getElementById('trading-canvas');
+      if (!canvas || canvas.width === 0) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      const asset = state.settings.assets[session.selectedAsset];
+      const data = priceHistory[session.selectedAsset] || [];
+      if (!data.length || !asset) return;
+      ctx.clearRect(0, 0, w, h);
+
+      const assetTrades = session.activeTrades.filter(t => t.asset === session.selectedAsset);
+      const allPrices = [
+        ...data.map(d => d.low),
+        ...data.map(d => d.high),
+        ...assetTrades.map(t => t.entryPrice)
+      ];
+      const minP = Math.min(...allPrices) * 0.9997;
+      const maxP = Math.max(...allPrices) * 1.0003;
+      const range = maxP - minP || 0.0001;
+      const plotW = w - 82;
+      const getY = (p) => h - 22 - ((p - minP) / range) * (h - 44);
+      const getX = (i) => (i / (data.length - 1)) * (plotW - 16) + 8;
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      for (let g = 1; g <= 5; g++) {
+        const gy = (h / 6) * g;
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(plotW, gy); ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10px JetBrains Mono';
+        ctx.fillText((maxP - (g / 6) * range).toFixed(asset.decimals), plotW + 6, gy + 3);
+      }
+
+      const cw = Math.max(5, (plotW / data.length) * 0.65);
+      data.forEach((d, i) => {
+        const x = getX(i), up = d.close >= d.open;
+        ctx.strokeStyle = ctx.fillStyle = up ? '#00c878' : '#ff3b5c';
+        ctx.beginPath(); ctx.moveTo(x, getY(d.high)); ctx.lineTo(x, getY(d.low)); ctx.stroke();
+        ctx.fillRect(x - cw / 2, Math.min(getY(d.open), getY(d.close)), cw, Math.max(2.5, Math.abs(getY(d.close) - getY(d.open))));
+      });
+
+      assetTrades.forEach(tr => {
+        const ty = getY(tr.entryPrice);
+        const isBuy = tr.direction === 'UP';
+        const lineColor = isBuy ? '#00e68a' : '#ff3b5c';
+        const badgeLabel = isBuy
+          ? `BUY LINE ${Number(tr.entryPrice).toFixed(asset.decimals)}`
+          : `SELL LINE ${Number(tr.entryPrice).toFixed(asset.decimals)}`;
+
+        ctx.save();
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, ty);
+        ctx.lineTo(plotW, ty);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = 'bold 10px JetBrains Mono';
+        const textW = ctx.measureText(badgeLabel).width + 14;
+        const badgeX = 12;
+        const badgeY = Math.max(6, Math.min(h - 28, ty - 11));
+
+        ctx.fillStyle = lineColor;
+        ctx.fillRect(badgeX, badgeY, textW, 20);
+        ctx.fillStyle = isBuy ? '#042f1e' : '#ffffff';
+        ctx.fillText(badgeLabel, badgeX + 7, badgeY + 13.5);
+        ctx.restore();
+      });
+
+      const last = data[data.length - 1];
+      const ly = getY(last.close);
+      ctx.strokeStyle = '#facc15'; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(plotW, ly); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    setInterval(async () => {
+      Object.keys(state.settings.assets).forEach(sym => {
+        const hist = priceHistory[sym];
+        const last = hist[hist.length - 1];
+        const nextPrice = Math.max(0.0001, last.close * (1 + (Math.random() - 0.5) * 0.001));
+        state.settings.assets[sym].price = nextPrice;
+        last.close = nextPrice;
+        if (nextPrice > last.high) last.high = nextPrice;
+        if (nextPrice < last.low) last.low = nextPrice;
+      });
+      const curAsset = state.settings.assets[session.selectedAsset];
+      if (curAsset) document.getElementById('chart-live-price').textContent = curAsset.price.toFixed(curAsset.decimals);
+
+      const now = Date.now();
+      let settled = false;
+      const rem = [];
+      for (const t of session.activeTrades) {
+        if (now >= t.expiresAt) {
+          settled = true;
+          const closePrice = state.settings.assets[t.asset].price;
+          const won = t.direction === 'UP' ? closePrice > t.entryPrice : closePrice < t.entryPrice;
+          const returnAmt = won ? t.amount + (t.amount * t.payout / 100) : 0;
+          session.tradeHistory.unshift({ ...t, status: 'closed', won, returnAmt });
+          const u = currentUser();
+          if (u && won) {
+            const balKey = t.accountType === 'demo' ? 'demoBalance' : 'realBalance';
+            u[balKey] = Number(u[balKey]) + returnAmt;
+            await sbUpsert(TABLES.users, u.id, u);
+            onUsersUpdated();
+          }
+        } else rem.push(t);
+      }
+      session.activeTrades = rem;
+      if (session.activeTrades.length > 0 || settled) renderClientTrades();
+      if (session.userId) {
+        renderAssetSelector();
+        renderForexRealtimePanel();
+        drawChart();
+        updateP2PUtrStrikeBanner();
+      }
+    }, 850);
+
+    renderAllLogos();
+    updateThemeUI();
+    initBackendDatabase();
+  </script>
+</body>
+</html>
